@@ -752,9 +752,12 @@
       <div class="color-dots" id="modalCardColorDots"></div>
     </div>
 
-    <div class="modal-actions">
-      <button class="btn" id="modalCancelBtn">取消</button>
-      <button class="btn btn-primary" id="modalSaveBtn">儲存變更</button>
+    <div class="modal-actions" style="justify-content:space-between;">
+      <button class="btn btn-danger" id="modalDeleteCardBtn">🗑️ 刪除此卡</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="modalCancelBtn">取消</button>
+        <button class="btn btn-primary" id="modalSaveBtn">儲存變更</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1599,19 +1602,31 @@
       });
     });
 
+    function quickAddWord(colIdx) {
+      const inp = grid.querySelector(`[data-qadd-input="${colIdx}"]`);
+      const typed = (inp && inp.value || '').trim();
+      const col = sp.columns[colIdx];
+      const isDraft = !typed;
+      const newCard = { id: uid(), label: typed || '新單詞', emoji: '✨', img: null, color: col.color, url: '' };
+      col.cards.push(newCard);
+      saveState();
+      renderInteractiveBuilder();
+      openCardModal({ pageIdx: spIndex, kind: 'sent', colIdx, cardId: newCard.id, isNewDraft: isDraft });
+      if (isDraft) {
+        const lblEl = document.getElementById('modalCardLabel');
+        setTimeout(() => { lblEl.focus(); lblEl.select(); }, 40);
+        showToast('✏️ 請輸入新單詞名稱，並可直接找圖或貼照片！');
+      } else {
+        showToast(`✅ 已新增「${typed}」！可直接找圖或貼照片`);
+      }
+    }
+
     grid.querySelectorAll('[data-qadd-btn]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const colIdx = Number(btn.dataset.qaddBtn);
-        const inp = grid.querySelector(`[data-qadd-input="${colIdx}"]`);
-        const val = (inp.value || '').trim();
-        if (!val) return;
-        const col = sp.columns[colIdx];
-        const newCard = { id: uid(), label: val, emoji: '✨', img: null, color: col.color, url: '' };
-        col.cards.push(newCard);
-        saveState();
-        renderInteractiveBuilder();
-        showToast(`✅ 已新增「${val}」！立即為它找相符網路圖片嗎？`);
-        openCardModal({ pageIdx: spIndex, kind: 'sent', colIdx, cardId: newCard.id });
+      btn.addEventListener('click', () => quickAddWord(Number(btn.dataset.qaddBtn)));
+    });
+    grid.querySelectorAll('[data-qadd-input]').forEach(inp => {
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); quickAddWord(Number(inp.dataset.qaddInput)); }
       });
     });
   }
@@ -1691,9 +1706,12 @@
     document.getElementById('modalResourceUrl').value = card.url || '';
     document.getElementById('modalImageUrlInput').value = '';
     const kw = cleanKeyword(card.label || '');
-    document.getElementById('webSearchKeyword').value = kw;
+    document.getElementById('webSearchKeyword').value = ref.isNewDraft ? '' : kw;
     document.getElementById('arasaacResults').innerHTML = '';
-    document.getElementById('arasaacStatus').textContent = `已自動帶入關鍵字「${kw}」，點「🔍 搜特教圖庫」或下方按鈕即可找相符圖片！`;
+    document.getElementById('arasaacStatus').textContent = ref.isNewDraft
+      ? '輸入上方「卡片主要文字」後，即可搜尋相符圖片或貼上照片！'
+      : `已自動帶入關鍵字「${kw}」，點「🔍 搜特教圖庫」或下方按鈕即可找相符圖片！`;
+    document.getElementById('modalDeleteCardBtn').style.display = (ref.kind === 'card' || ref.kind === 'sent') ? 'inline-flex' : 'none';
     renderModalColorDots();
     updateModalPreview();
     document.getElementById('cardModal').classList.add('open');
@@ -1711,7 +1729,29 @@
     }));
   }
 
-  function closeCardModal() { document.getElementById('cardModal').classList.remove('open'); editingTarget = null; }
+  function removeCardByRef(ref) {
+    const page = state.pages[ref.pageIdx];
+    if (!page) return;
+    if (ref.kind === 'card') page.cards = page.cards.filter(c => c.id !== ref.cardId);
+    if (ref.kind === 'sent') {
+      const col = page.columns[ref.colIdx];
+      if (col) col.cards = col.cards.filter(c => c.id !== ref.cardId);
+      liveSentenceItems = liveSentenceItems.filter(x => x.card.id !== ref.cardId);
+    }
+  }
+
+  function closeCardModal(wasCancelled = true) {
+    if (wasCancelled && editingTarget && editingTarget.isNewDraft) {
+      const card = findCardByRef(editingTarget);
+      if (card && !card.img && card.label === '新單詞') {
+        removeCardByRef(editingTarget);
+        saveState();
+        renderAll();
+      }
+    }
+    document.getElementById('cardModal').classList.remove('open');
+    editingTarget = null;
+  }
 
   async function searchArasaacPictograms() {
     const kw = document.getElementById('webSearchKeyword').value.trim();
@@ -2064,20 +2104,31 @@
   });
 
   // Modal controls
-  document.getElementById('modalTopClose').addEventListener('click', closeCardModal);
-  document.getElementById('modalCancelBtn').addEventListener('click', closeCardModal);
+  document.getElementById('modalTopClose').addEventListener('click', () => closeCardModal(true));
+  document.getElementById('modalCancelBtn').addEventListener('click', () => closeCardModal(true));
   document.getElementById('modalSaveBtn').addEventListener('click', () => {
     if (!editingTarget) return;
     const card = findCardByRef(editingTarget);
     if (card) {
-      card.label = document.getElementById('modalCardLabel').value;
+      card.label = document.getElementById('modalCardLabel').value.trim() || '新單詞';
       card.sub = document.getElementById('modalCardSub').value;
       card.emoji = document.getElementById('modalCardEmoji').value;
       card.url = document.getElementById('modalResourceUrl').value.trim();
       card.color = editingTarget.tempColor;
       saveState(); renderAll();
     }
-    closeCardModal();
+    closeCardModal(false);
+  });
+  document.getElementById('modalDeleteCardBtn').addEventListener('click', () => {
+    if (!editingTarget) return;
+    if (!confirm('確定要刪除這張圖卡嗎？')) return;
+    removeCardByRef(editingTarget);
+    saveState(); renderAll();
+    closeCardModal(false);
+    showToast('🗑️ 已刪除這張圖卡');
+  });
+  document.getElementById('modalCardLabel').addEventListener('input', (e) => {
+    document.getElementById('webSearchKeyword').value = cleanKeyword(e.target.value);
   });
   document.getElementById('modalPickPhotoBtn').addEventListener('click', () => {
     if (!editingTarget) return;
