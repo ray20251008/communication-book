@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>專屬溝通本編輯器｜芙莉蓮 × SCHOOL・10頁詞庫・單詞擴充造句・網路圖庫連結</title>
+<style>
+  :root {
+    --bg: #f3f5fa;
+    --panel: #ffffff;
+    --border: #dde3ef;
+    --text: #1f2937;
+    --muted: #64748b;
+    --primary: #3b5bdb;
+    --primary-soft: #edf2ff;
+    --danger: #e03131;
+    --shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+    --font: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Heiti TC", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    height: 100%;
+  }
+
+  /* ===== Top Header ===== */
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: linear-gradient(135deg, #1b254b 0%, #2a3a72 55%, #3d4f8f 100%);
+    color: #fff;
+    padding: 10px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: 0 3px 14px rgba(15, 23, 42, 0.22);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(212,168,83,0.65);
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 700; }
+  .brand p { margin: 0; font-size: 11.5px; opacity: 0.86; }
+
+  .nav-tabs {
+    display: flex; gap: 5px;
+    background: rgba(255,255,255,0.12);
+    padding: 4px; border-radius: 10px; flex-wrap: wrap;
+  }
+  .nav-tab {
+    border: none; background: transparent; color: rgba(255,255,255,0.88);
+    padding: 7px 13px; border-radius: 8px; cursor: pointer;
+    font-family: var(--font); font-size: 13px; font-weight: 600; transition: all 0.18s;
+  }
+  .nav-tab:hover { background: rgba(255,255,255,0.15); color: #fff; }
+  .nav-tab.active { background: #fff; color: #1b254b; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+
+  .topbar-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--border); background: #fff; color: var(--text);
+    padding: 7px 12px; border-radius: 8px;
+    font-family: var(--font); font-size: 13px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s;
+  }
+  .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: #364fc7; border-color: #364fc7; }
+  .btn-success { background: #2f9e44; color: #fff; border-color: #2f9e44; }
+  .btn-success:hover { background: #2b8a3e; }
+  .btn-gold { background: linear-gradient(135deg, #e7c16a, #cfa03f); color: #1b254b; border: none; font-weight: 700; }
+  .btn-gold:hover { filter: brightness(1.06); }
+  .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.25); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.24); }
+  .btn-danger { color: var(--danger); border-color: #ffc9c9; background: #fff5f5; }
+  .btn-danger:hover { background: #ffe3e3; }
+  .btn-sm { padding: 5px 9px; font-size: 12px; }
+
+  /* ===== Workspace ===== */
+  .workspace {
+    display: grid; grid-template-columns: 350px 1fr;
+    min-height: calc(100vh - 60px);
+  }
+  .workspace.full-width { grid-template-columns: 1fr; }
+  .sidebar {
+    background: var(--panel); border-right: 1px solid var(--border);
+    padding: 15px; overflow-y: auto; max-height: calc(100vh - 60px);
+  }
+  .canvas-area {
+    padding: 20px; overflow-y: auto; max-height: calc(100vh - 60px);
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+  }
+
+  .section-card {
+    background: #f8fafd; border: 1px solid #e5eaf4;
+    border-radius: 10px; padding: 12px; margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: 13px; font-weight: 700; color: #1e293b;
+    margin: 0 0 9px 0; display: flex; align-items: center; justify-content: space-between;
+  }
+  .field { margin-bottom: 9px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+  .field input[type="text"], .field input[type="url"], .field select {
+    width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 7px;
+    font-family: var(--font); font-size: 13px; background: #fff; color: var(--text);
+  }
+  .field input:focus, .field select:focus {
+    outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.12);
+  }
+  .field input[type="range"] { width: 100%; accent-color: var(--primary); }
+  .range-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .range-row span { min-width: 38px; text-align: right; }
+
+  .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin-bottom: 6px; cursor: pointer; }
+  .checkbox-row input { width: 15px; height: 15px; accent-color: var(--primary); }
+
+  .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .theme-option {
+    border: 2px solid #e2e8f0; border-radius: 9px; padding: 8px; cursor: pointer; background: #fff; text-align: left;
+  }
+  .theme-option.active { border-color: var(--primary); background: var(--primary-soft); }
+  .theme-swatch { height: 20px; border-radius: 5px; margin-bottom: 5px; }
+  .theme-option .t-name { font-size: 12px; font-weight: 700; }
+  .theme-option .t-sub { font-size: 10.5px; color: #64748b; }
+
+  .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    padding: 4px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff;
+    font-size: 12px; cursor: pointer; user-select: none;
+  }
+  .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .upload-box {
+    border: 2px dashed #94a3b8; border-radius: 9px; padding: 10px; text-align: center; background: #fff; cursor: pointer;
+  }
+  .upload-box:hover { border-color: var(--primary); background: #f8faff; }
+  .upload-box p { margin: 3px 0 0; font-size: 11.5px; color: #475569; }
+
+  .color-dots { display: flex; gap: 7px; flex-wrap: wrap; }
+  .color-dot { width: 23px; height: 23px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+  .color-dot.active { border-color: #0f172a; box-shadow: 0 0 0 2px #fff inset; }
+
+  /* ===== A4 Sheet ===== */
+  .sheet-wrapper { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .sheet-label {
+    font-size: 12px; color: #475569; font-weight: 600;
+    background: #e2e8f0; padding: 4px 13px; border-radius: 999px;
+  }
+  .a4-sheet {
+    width: 210mm; min-height: 297mm; height: 297mm;
+    background: #fff; box-shadow: 0 12px 36px rgba(15, 23, 42, 0.16);
+    position: relative; overflow: hidden; flex-shrink: 0;
+  }
+  .a4-sheet.a5-mode { width: 148mm; min-height: 210mm; height: 210mm; }
+
+  /* ===== COVER THEMES ===== */
+  .cover-canvas { width: 100%; height: 100%; position: relative; display: flex; flex-direction: column; padding: 13mm; overflow: hidden; }
+  .cover-theme-frieren-star { background: radial-gradient(circle at 20% 15%, #2f4385 0%, #1b254b 55%, #111834 100%); color: #f8f5ec; }
+  .cover-theme-frieren-star .cover-frame-outer { border: 2.5px solid #d4a853; box-shadow: inset 0 0 0 4px rgba(212,168,83,0.22); }
+  .cover-theme-frieren-star .school-crest { background: rgba(212,168,83,0.2); border: 1.5px solid #e7c97a; color: #f7e4b0; }
+  .cover-theme-frieren-star .polaroid-card { background: #fff; color: #1e293b; border: 2px solid #e7c97a; }
+  .cover-theme-frieren-star .cover-info-box { background: rgba(15,22,48,0.75); border: 1.5px solid rgba(212,168,83,0.65); color: #fff; }
+
+  .cover-theme-bluemoon { background: linear-gradient(165deg, #e7f5ff 0%, #edf2ff 48%, #dbe4ff 100%); color: #1e2a5a; }
+  .cover-theme-bluemoon .cover-frame-outer { border: 3px solid #748ffc; background: rgba(255,255,255,0.45); }
+  .cover-theme-bluemoon .school-crest { background: #3b5bdb; border: 1.5px solid #748ffc; color: #fff; }
+  .cover-theme-bluemoon .polaroid-card { background: #fff; color: #1e2a5a; border: 2px solid #91a7ff; }
+  .cover-theme-bluemoon .cover-info-box { background: rgba(255,255,255,0.92); border: 2px solid #91a7ff; color: #1e2a5a; }
+
+  .cover-theme-idol { background: linear-gradient(155deg, #1f1b3a 0%, #3b2d6d 45%, #5c3d99 78%, #2e4c92 100%); color: #fff; }
+  .cover-theme-idol .cover-frame-outer { border: 2.5px solid #a5d8ff; box-shadow: inset 0 0 0 4px rgba(165,216,255,0.2); }
+  .cover-theme-idol .school-crest { background: linear-gradient(90deg, #74c0fc, #b197fc); border: none; color: #1a1630; }
+  .cover-theme-idol .polaroid-card { background: #fff; color: #1f1b3a; border: 2px solid #b197fc; }
+  .cover-theme-idol .cover-info-box { background: rgba(20,16,44,0.72); border: 1.5px solid #a5d8ff; color: #fff; }
+
+  .cover-theme-pastel { background: linear-gradient(155deg, #f3f0ff 0%, #e6fcf5 55%, #fff9db 100%); color: #2b2d42; }
+  .cover-theme-pastel .cover-frame-outer { border: 3px dashed #845ef7; background: rgba(255,255,255,0.55); }
+  .cover-theme-pastel .school-crest { background: #7048e8; border: none; color: #fff; }
+  .cover-theme-pastel .polaroid-card { background: #fff; color: #2b2d42; border: 2px solid #d0bfff; }
+  .cover-theme-pastel .cover-info-box { background: rgba(255,255,255,0.94); border: 2px solid #b197fc; color: #2b2d42; }
+
+  .cover-frame-outer { flex: 1; border-radius: 14px; padding: 9mm 10mm; display: flex; flex-direction: column; align-items: center; justify-content: space-between; position: relative; z-index: 2; }
+  .cover-decor-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+  .school-crest { display: inline-flex; align-items: center; gap: 8px; padding: 5px 18px; border-radius: 999px; font-size: 12.5pt; font-weight: 800; letter-spacing: 1px; text-align: center; }
+  .a5-mode .school-crest { font-size: 9.5pt; padding: 4px 12px; }
+  .cover-title-block { text-align: center; width: 100%; margin-top: 3mm; }
+  .cover-main-title { font-size: 30pt; font-weight: 900; margin: 0; letter-spacing: 2px; line-height: 1.2; }
+  .a5-mode .cover-main-title { font-size: 20pt; }
+  .cover-sub-title { font-size: 13pt; margin: 2.5mm 0 0; opacity: 0.92; font-weight: 600; }
+  .a5-mode .cover-sub-title { font-size: 10pt; }
+
+  .cover-photos-stage { width: 100%; flex: 1; display: flex; align-items: center; justify-content: center; gap: 6mm; margin: 4mm 0; position: relative; }
+  .polaroid-card { border-radius: 12px; padding: 3.5mm 3.5mm 7mm 3.5mm; box-shadow: 0 10px 26px rgba(0,0,0,0.22); display: flex; flex-direction: column; align-items: center; cursor: pointer; position: relative; }
+  .polaroid-card.tilt-left { transform: rotate(-2.5deg); }
+  .polaroid-card.tilt-right { transform: rotate(2.5deg); }
+  .polaroid-caption { margin-top: 3mm; font-size: 11pt; font-weight: 800; }
+  .a5-mode .polaroid-caption { font-size: 8.5pt; margin-top: 2mm; }
+  .polaroid-img-wrap { width: 100%; height: 100%; border-radius: 8px; overflow: hidden; background: #eef2ff; display: flex; align-items: center; justify-content: center; }
+  .polaroid-img-wrap img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .polaroid-dual { width: 76mm; height: 102mm; }
+  .a5-mode .polaroid-dual { width: 52mm; height: 70mm; padding: 2.5mm 2.5mm 5mm; }
+  .polaroid-single { width: 132mm; height: 136mm; }
+  .a5-mode .polaroid-single { width: 88mm; height: 90mm; }
+  .cover-badge-overlay { width: 50mm; height: 50mm; border-radius: 50%; border: 4px solid #fff; overflow: hidden; position: absolute; right: 8mm; bottom: 0; background: #eef2ff; color: #1e293b; box-shadow: 0 8px 20px rgba(0,0,0,0.3); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .a5-mode .cover-badge-overlay { width: 34mm; height: 34mm; right: 2mm; }
+  .cover-badge-overlay img { width: 100%; height: 100%; object-fit: cover; }
+
+  .photo-placeholder { text-align: center; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: 100%; height: 100%; color: #334155; }
+  .photo-placeholder .ph-tip { font-size: 10.5pt; font-weight: 800; }
+  .photo-placeholder .ph-sub { font-size: 8.5pt; opacity: 0.72; }
+  .cover-stickers-bar { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; margin-bottom: 3mm; }
+  .cover-sticker-chip { padding: 3.5px 11px; border-radius: 999px; background: rgba(255,255,255,0.88); color: #1e293b; font-size: 10pt; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+  .cover-info-box { width: 100%; border-radius: 12px; padding: 4mm 6mm; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5pt; font-weight: 700; }
+
+  /* ===== PAGES NAV BAR ===== */
+  .page-tabs-bar {
+    width: 210mm; max-width: 100%;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; box-shadow: var(--shadow);
+  }
+  .page-pills { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+  .page-pill {
+    border: 1.5px solid #cbd5e1; background: #fff; padding: 5px 9px; border-radius: 8px;
+    cursor: pointer; font-family: var(--font); font-size: 12px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .page-pill.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+  .page-pill .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  /* ===== COMM SHEET INNER ===== */
+  .comm-sheet-inner { width: 100%; height: 100%; padding: 9mm 8mm; display: flex; flex-direction: column; }
+  .comm-sheet-inner.with-binding { padding-left: 15mm; padding-right: 7mm; }
+  .binding-holes { position: absolute; left: 4.5mm; top: 0; bottom: 0; width: 7mm; display: flex; flex-direction: column; justify-content: space-around; align-items: center; pointer-events: none; }
+  .binding-hole { width: 5.5mm; height: 5.5mm; border-radius: 50%; border: 1px dashed #cbd5e1; }
+
+  .comm-page-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 2.5mm; margin-bottom: 3mm; border-bottom: 2px solid #e2e8f0; }
+  .comm-page-title { font-size: 14pt; font-weight: 800; color: #1e293b; display: flex; align-items: center; gap: 8px; }
+  .comm-page-badge { font-size: 9pt; font-weight: 700; color: #fff; padding: 2px 9px; border-radius: 999px; }
+  .comm-page-meta { font-size: 8.5pt; color: #64748b; font-weight: 600; }
+
+  .page-guide-banner { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; border-radius: 8px; padding: 2mm 4mm; margin-bottom: 3mm; font-size: 11pt; font-weight: 800; text-align: center; }
+
+  /* ===== STANDARD FIXED-SIZE CARDS ===== */
+  .cards-grid { display: grid; justify-content: center; align-content: start; gap: 3.5mm; flex: 1; }
+  .comm-card { position: relative; background: #fff; border-radius: 3mm; border: 2.8px solid #3b5bdb; display: flex; flex-direction: column; overflow: hidden; }
+  .comm-card.cut-outline { outline: 1px dashed #94a3b8; outline-offset: 1mm; }
+  .comm-card:hover .card-hover-tools, .step-card:hover .card-hover-tools, .branch-card:hover .card-hover-tools, .sent-card:hover .card-hover-tools { opacity: 1; pointer-events: auto; }
+
+  .card-hover-tools { position: absolute; top: 3px; right: 3px; z-index: 10; display: flex; gap: 3px; opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+  .card-tool-btn { border: none; border-radius: 5px; background: rgba(15, 23, 42, 0.84); color: #fff; width: 23px; height: 23px; cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+  .card-tool-btn:hover { background: #1d4ed8; }
+  .card-link-dot {
+    position: absolute; top: 3px; left: 3px; z-index: 6;
+    background: rgba(59, 91, 219, 0.9); color: #fff; font-size: 10px;
+    padding: 1px 5px; border-radius: 999px; text-decoration: none; font-weight: 700;
+  }
+
+  .card-img-area { width: 100%; flex: 1; min-height: 0; padding: 1.2mm; background: #ffffff; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; cursor: pointer; border-bottom: 1.5px solid #e2e8f0; }
+  .card-img-area img { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .card-img-hint { position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.78); color: #fff; font-size: 9.5px; padding: 2px 7px; border-radius: 999px; white-space: nowrap; opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+  .card-img-area:hover .card-img-hint { opacity: 1; }
+
+  .card-text-area { padding: 1.5mm 2mm; text-align: center; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+  .card-label-input { width: 100%; border: none; background: transparent; text-align: center; font-family: var(--font); font-weight: 800; color: #0f172a; line-height: 1.18; padding: 0; }
+  .card-label-input:focus { outline: none; background: #eff6ff; border-radius: 4px; }
+  .card-sub-input { width: 100%; border: none; background: transparent; text-align: center; font-family: var(--font); font-weight: 600; color: #475569; font-size: 8.5pt; line-height: 1.15; margin-top: 1px; padding: 0; }
+  .card-sub-input:focus { outline: none; background: #eff6ff; border-radius: 4px; }
+
+  /* ===== STEPS LAYOUT ===== */
+  .steps-grid { display: grid; grid-template-columns: repeat(2, 85mm); justify-content: center; gap: 4.5mm; }
+  .step-card { position: relative; width: 85mm; height: 74mm; border-radius: 3.5mm; border: 2.5px solid #e03131; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+  .step-badge { position: absolute; top: 2.5mm; left: 2.5mm; z-index: 5; background: #e03131; color: #fff; font-size: 10pt; font-weight: 900; padding: 1.5px 9px; border-radius: 999px; }
+  .steps-divider { margin: 4mm 0 3mm; text-align: center; font-size: 11.5pt; font-weight: 800; color: #334155; background: #f1f5f9; padding: 2mm 4mm; border-radius: 8px; }
+  .branch-grid { display: grid; grid-template-columns: repeat(2, 85mm); justify-content: center; gap: 4.5mm; }
+  .branch-card { position: relative; width: 85mm; height: 68mm; border-radius: 3.5mm; border: 3px solid #2f9e44; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+  .branch-top-tag { color: #fff; font-size: 10.5pt; font-weight: 800; text-align: center; padding: 1.8mm 2mm; }
+
+  /* ===== SENTENCE PRINT LAYOUT (Auto-Paginated Fixed Size) ===== */
+  .sentence-cols { display: grid; grid-template-columns: repeat(4, 43mm); justify-content: center; gap: 3.5mm; align-content: start; }
+  .sent-col { display: flex; flex-direction: column; gap: 2.5mm; }
+  .sent-col-header { color: #fff; font-size: 10pt; font-weight: 800; text-align: center; padding: 1.8mm 1mm; border-radius: 7px; }
+  .sent-card { position: relative; width: 43mm; height: 37mm; border-radius: 2.5mm; border: 2.2px solid #3b5bdb; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+  .sent-card.cut-outline { outline: 1px dashed #94a3b8; outline-offset: 0.8mm; }
+  .sent-add-btn { border: 1.5px dashed #94a3b8; background: #f8fafc; color: #475569; border-radius: 6px; padding: 5px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: var(--font); }
+  .sent-add-btn:hover { background: #eff6ff; border-color: var(--primary); color: var(--primary); }
+
+  .examples-strip {
+    margin-top: 4mm; padding: 2.5mm 4mm; background: #fff9db; border: 1.5px solid #ffd43b;
+    border-radius: 8px; font-size: 9.5pt; color: #334155; line-height: 1.55;
+  }
+  .sentence-strip-box { margin-top: auto; padding: 3mm 4mm; border: 2px dashed #64748b; border-radius: 10px; background: #f8fafc; }
+  .sentence-strip-title { font-size: 10pt; font-weight: 800; color: #334155; margin-bottom: 2mm; text-align: center; }
+  .sentence-strip-slots { display: grid; grid-template-columns: repeat(4, 41mm); justify-content: center; gap: 3mm; }
+  .strip-slot { height: 35mm; border-radius: 2.5mm; border: 2px dashed #94a3b8; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 9.5pt; font-weight: 700; }
+
+  /* ===== TAB 3: INTERACTIVE SENTENCE BUILDER (單詞→短語→完整句＋語音＋網路資源) ===== */
+  .builder-container { width: 1080px; max-width: 100%; display: flex; flex-direction: column; gap: 16px; }
+  .stage-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); }
+  .level-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .level-btn {
+    border: 2px solid #cbd5e1; background: #fff; color: #334155;
+    padding: 8px 14px; border-radius: 10px; cursor: pointer;
+    font-family: var(--font); font-size: 13px; font-weight: 700;
+  }
+  .level-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+
+  .live-sentence-bar {
+    min-height: 126px; background: #f8fafd; border: 2.5px dashed #94a3b8;
+    border-radius: 14px; padding: 12px;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .live-chip-card {
+    width: 118px; height: 116px; border-radius: 10px; border: 3px solid #3b5bdb;
+    background: #fff; display: flex; flex-direction: column; overflow: hidden;
+    position: relative; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  .live-chip-card .chip-x {
+    position: absolute; top: 2px; right: 2px; border: none; background: rgba(15,23,42,0.75);
+    color: #fff; width: 20px; height: 20px; border-radius: 50%; cursor: pointer; font-size: 11px;
+  }
+  .live-chip-img { flex: 1; min-height: 0; padding: 3px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #ffffff; }
+  .live-chip-img img { width: 100%; height: 100%; object-fit: contain; }
+  .live-chip-txt { font-size: 14px; font-weight: 800; text-align: center; padding: 4px; color: #0f172a; flex-shrink: 0; }
+
+  .live-text-output {
+    margin-top: 12px; padding: 12px 16px; border-radius: 10px;
+    background: linear-gradient(90deg, #edf2ff, #f3f0ff);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .live-big-sentence { font-size: 24px; font-weight: 900; color: #1b254b; letter-spacing: 1px; }
+
+  .builder-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 900px) { .builder-grid-4 { grid-template-columns: repeat(2, 1fr); } }
+  .builder-col { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .builder-col-head { color: #fff; padding: 7px 10px; border-radius: 8px; font-size: 14px; font-weight: 800; text-align: center; }
+  .builder-cards-wrap { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .b-card {
+    border: 2px solid #cbd5e1; border-radius: 10px; background: #fff;
+    cursor: pointer; overflow: hidden; display: flex; flex-direction: column;
+    height: 114px; transition: transform 0.12s, box-shadow 0.12s; position: relative;
+  }
+  .b-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,0.1); }
+  .b-card-img { flex: 1; min-height: 0; padding: 4px; background: #ffffff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .b-card-img img { width: 100%; height: 100%; object-fit: contain; }
+  .b-card-lbl { font-size: 13px; font-weight: 800; text-align: center; padding: 4px 2px; background: #fff; flex-shrink: 0; border-top: 1px solid #f1f5f9; }
+  .quick-add-row { display: flex; gap: 5px; margin-top: auto; padding-top: 6px; border-top: 1px dashed #e2e8f0; }
+  .quick-add-row input { flex: 1; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; font-family: var(--font); }
+
+  /* ===== MODAL (with ARASAAC & Web Image Search!) ===== */
+  .modal-backdrop { position: fixed; inset: 0; z-index: 300; background: rgba(15, 23, 42, 0.58); display: none; align-items: center; justify-content: center; padding: 14px; }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; width: 580px; max-width: 100%; max-height: 92vh;
+    overflow-y: auto; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+  }
+  .modal h3 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; }
+  .web-resource-box {
+    background: #f0f5ff; border: 1.5px solid #bac8ff; border-radius: 10px;
+    padding: 12px; margin: 10px 0;
+  }
+  .web-search-row { display: flex; gap: 6px; margin-bottom: 8px; }
+  .web-search-row input { flex: 1; padding: 7px 10px; border: 1px solid #91a7ff; border-radius: 7px; font-size: 13px; font-family: var(--font); }
+  .arasaac-results {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px;
+    max-height: 175px; overflow-y: auto; padding: 4px 2px; margin-top: 6px;
+  }
+  .arasaac-item {
+    border: 2px solid #dbe4ff; border-radius: 8px; background: #fff; padding: 4px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; height: 74px;
+    transition: all 0.14s;
+  }
+  .arasaac-item:hover { border-color: var(--primary); transform: scale(1.04); }
+  .arasaac-item img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .paste-zone {
+    margin-top: 8px; padding: 10px 12px; border: 2px dashed #748ffc; border-radius: 10px;
+    background: #fff; font-size: 12px; color: #3b5bdb; text-align: center;
+    transition: all 0.15s; outline: none;
+  }
+  .paste-zone:focus, .paste-zone.dragover {
+    border-color: #2f9e44; background: #ebfbee; color: #2b8a3e;
+    box-shadow: 0 0 0 3px rgba(47, 158, 68, 0.16);
+  }
+  .modal-photo-preview-row {
+    display: flex; align-items: center; gap: 12px;
+    background: #f8fafd; border: 1.5px solid #dbe4ff; border-radius: 10px;
+    padding: 10px; margin-bottom: 10px;
+  }
+  .modal-preview-thumb {
+    width: 92px; height: 92px; flex-shrink: 0; padding: 3px;
+    border-radius: 9px; border: 2.5px solid #3b5bdb; background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; font-size: 36px;
+  }
+  .modal-preview-thumb img { width: 100%; height: 100%; object-fit: contain; }
+  .b-card-edit-btn {
+    position: absolute; top: 3px; right: 3px; z-index: 6;
+    border: none; border-radius: 5px; background: rgba(15, 23, 42, 0.72); color: #fff;
+    width: 22px; height: 22px; font-size: 11px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; opacity: 0.82;
+  }
+  .b-card-edit-btn:hover { background: #3b5bdb; opacity: 1; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+  .print-banner {
+    width: 210mm; max-width: 100%; background: #fff; border: 1px solid var(--border);
+    border-left: 5px solid var(--primary); border-radius: 12px; padding: 14px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; box-shadow: var(--shadow);
+  }
+  .print-banner h3 { margin: 0 0 4px; font-size: 15px; }
+  .print-banner p { margin: 0; font-size: 13px; color: #475569; }
+
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 400;
+    background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    opacity: 0; transform: translateY(10px); transition: all 0.22s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  #printRoot { display: none; }
+
+  @media (max-width: 1120px) {
+    .workspace { grid-template-columns: 1fr; }
+    .sidebar { max-height: none; border-right: none; border-bottom: 1px solid var(--border); }
+    .canvas-area { max-height: none; }
+  }
+
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+    html, body { background: #fff !important; height: auto !important; overflow: visible !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .topbar, .workspace, .modal-backdrop, .toast, .sent-add-btn, .card-hover-tools, .card-img-hint, .card-link-dot, .no-print { display: none !important; }
+    #printRoot { display: block !important; }
+    #printRoot .a4-sheet { box-shadow: none !important; margin: 0 auto !important; page-break-after: always; break-after: page; }
+    #printRoot .a4-sheet:last-child { page-break-after: auto; break-after: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">📖</div>
+    <div>
+      <h1>專屬溝通本編輯器（10 頁擴充＋網路圖庫版）</h1>
+      <p>芙莉蓮 × SCHOOL 封面｜單詞→句子漸進組合｜依文字連網路找相符圖卡</p>
+    </div>
+  </div>
+
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="cover">🎨 封面編輯</button>
+    <button class="nav-tab" data-tab="pages">🗂️ 內頁溝通本（10頁）</button>
+    <button class="nav-tab" data-tab="builder">🧩 互動組句＆擴充</button>
+    <button class="nav-tab" data-tab="preview">🖨️ 整本預覽與列印</button>
+  </nav>
+
+  <div class="topbar-actions">
+    <button class="btn btn-ghost" id="btnExportJson">💾 存檔</button>
+    <button class="btn btn-ghost" id="btnImportJson">📂 讀取</button>
+    <input type="file" id="jsonFileInput" accept=".json" style="display:none" />
+    <button class="btn btn-gold" id="btnQuickPrint">🖨️ 列印 / 存 PDF</button>
+  </div>
+</header>
+
+<!-- ===== TAB 1: COVER EDITOR ===== -->
+<main class="workspace" id="tab-cover">
+  <aside class="sidebar">
+    <div class="section-card">
+      <div class="section-title">✨ 1. 選擇封面風格（芙莉蓮 × 團體 SCHOOL）</div>
+      <div class="theme-grid" id="coverThemeGrid"></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">🖼️ 2. 芙莉蓮與 SCHOOL 照片結合方式</div>
+      <div class="field">
+        <select id="coverLayoutSelect">
+          <option value="polaroid">雙拍立得並排（左：芙莉蓮 ＋ 右：團體 SCHOOL）</option>
+          <option value="badge">大張主圖 ＋ 右下圓形應援徽章</option>
+          <option value="single">單張大圖（放最喜歡的一張圖）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>照片 1（學生自選：芙莉蓮）</label>
+        <div class="upload-box" id="uploadPrimaryBox"><strong>🌟 點這裡選擇「芙莉蓮」圖片</strong><p>或直接連網路搜尋下載後匯入</p></div>
+        <div style="display:flex; gap:6px; margin-top:5px;">
+          <a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/search?tbm=isch&q=%E8%91%AC%E9%80%81%E7%9A%84%E8%8A%99%E8%8E%89%E8%93%AE" target="_blank">🌐 找芙莉蓮圖片</a>
+          <button class="btn btn-sm btn-danger" id="btnClearPrimary">移除</button>
+        </div>
+        <input type="file" id="coverPrimaryInput" accept="image/*" style="display:none" />
+        <div class="field" style="margin-top:6px;"><input type="text" id="coverPrimaryCaption" placeholder="拍立得小字，如：✦ 芙莉蓮" /></div>
+      </div>
+
+      <div class="field" id="primaryAdjustGroup">
+        <label>照片 1 縮放與上下微調</label>
+        <div class="range-row">縮放 <input type="range" id="primaryZoom" min="100" max="200" value="100" /><span id="primaryZoomVal">100%</span></div>
+        <div class="range-row">上下 <input type="range" id="primaryPosY" min="0" max="100" value="50" /><span id="primaryPosYVal">50%</span></div>
+      </div>
+
+      <div class="field" id="secondaryUploadGroup" style="margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+        <label>照片 2（學生自選：團體 SCHOOL）</label>
+        <div class="upload-box" id="uploadSecondaryBox"><strong>🎵 點這裡選擇「團體 SCHOOL」照片</strong><p>跟芙莉蓮一起放在封面上</p></div>
+        <div style="display:flex; gap:6px; margin-top:5px;">
+          <a class="btn btn-sm" style="text-decoration:none;" href="https://www.google.com/search?tbm=isch&q=SCOOL+%E7%94%B7%E5%9C%98" target="_blank">🌐 找團體照片</a>
+          <button class="btn btn-sm btn-danger" id="btnClearSecondary">移除</button>
+        </div>
+        <input type="file" id="coverSecondaryInput" accept="image/*" style="display:none" />
+        <div class="field" style="margin-top:6px;"><input type="text" id="coverSecondaryCaption" placeholder="拍立得小字，如：🎵 SCHOOL" /></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">✏️ 3. 封面文字</div>
+      <div class="field"><label>上方星光橫幅</label><input type="text" id="coverCrestText" /></div>
+      <div class="field"><label>溝通本大標題</label><input type="text" id="coverTitle" /></div>
+      <div class="field"><label>副標題</label><input type="text" id="coverSubtitle" /></div>
+      <div class="field"><label>學生姓名欄</label><input type="text" id="coverStudentName" /></div>
+      <div class="field"><label>最喜歡／班級欄</label><input type="text" id="coverGroupName" /></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">🌟 4. 封面小標籤</div>
+      <div class="pill-group" id="stickerPills"></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">📐 5. 封面尺寸</div>
+      <select id="coverSizeSelect">
+        <option value="a4">A4 標準資料夾封面（210 × 297 mm）</option>
+        <option value="a5">A5 隨身小本封面（148 × 210 mm）</option>
+      </select>
+    </div>
+  </aside>
+
+  <section class="canvas-area">
+    <div class="sheet-wrapper">
+      <div class="sheet-label" id="coverSizeBadge">A4 封面即時預覽</div>
+      <div class="a4-sheet" id="coverPreviewSheet"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ===== TAB 2: PAGES EDITOR (10 PAGES) ===== -->
+<main class="workspace" id="tab-pages" style="display:none;">
+  <aside class="sidebar">
+    <div class="section-card">
+      <div class="section-title">📏 1. 固定圖卡尺寸（精準 mm）</div>
+      <div class="field">
+        <label>詞庫圖卡頁（P2～P9）每張卡片大小</label>
+        <select id="cardSizePreset">
+          <option value="75x75">7.5 × 7.5 cm（每頁 6 張，2×3｜最推薦！剛好對應 6 句）</option>
+          <option value="85x65">8.5 × 6.5 cm（每頁 6 張，2×3｜橫式大照片卡）</option>
+          <option value="60x60">6 × 6 cm（每頁 9 張，3×3｜標準方卡）</option>
+          <option value="50x50">5 × 5 cm（每頁 12 張，3×4｜魔鬼氈小圖卡）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>文字大小</label>
+        <select id="cardFontSize">
+          <option value="normal">標準大字（清晰好讀）</option>
+          <option value="large">特大加粗（最易讀）</option>
+          <option value="compact">精巧字級（適合長句）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>圖片顯示模式</label>
+        <select id="cardImageFit">
+          <option value="contain">完整顯示圖片（不裁切邊緣｜最推薦）</option>
+          <option value="cover">填滿圖框（自動置中裁切）</option>
+        </select>
+      </div>
+      <label class="checkbox-row"><input type="checkbox" id="optCutLines" checked />顯示虛線裁切線</label>
+      <label class="checkbox-row"><input type="checkbox" id="optBindingMargin" checked />左側預留 15mm 裝訂打孔區</label>
+      <label class="checkbox-row"><input type="checkbox" id="optShowSubtitle" />圖卡頁顯示第二行補充提示</label>
+      <label class="checkbox-row"><input type="checkbox" id="optShowPageHeader" checked />每頁頂部顯示標題列</label>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">📑 2. 本頁設定與網路找圖</div>
+      <div class="field"><label>本頁標題</label><input type="text" id="pageTitleInput" /></div>
+      <div class="field"><label>上方引導說明語</label><input type="text" id="pageGuideInput" placeholder="留白則不顯示" /></div>
+      <div class="field" id="pageColorSection"><label>整頁分類色框</label><div class="color-dots" id="pageColorDots"></div></div>
+      <div id="standardPageBtns" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;">
+        <button class="btn btn-primary btn-sm" id="btnAddCard">＋ 新增一張圖卡</button>
+        <button class="btn btn-sm" id="btnBatchUpload">📷 批次匯入照片</button>
+        <input type="file" id="batchPhotoInput" accept="image/*" multiple style="display:none" />
+      </div>
+      <p style="font-size:11.5px; color:#475569; margin:8px 0 0; line-height:1.55;">
+        🌐 <b>怎麼幫卡片找「符合文字」的網路圖？</b><br/>
+        滑鼠移到任一張圖卡上點 <b>「🌐 找圖 / ✏️」</b>（或直接點圖片區），就能自動用該卡文字搜尋 <b>ARASAAC 特教溝通圖庫</b>、<b>Google 圖片</b>，還能 <b>Ctrl+V 直接貼上網路圖片</b>！
+      </p>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">⚙️ 專案重設</div>
+      <button class="btn btn-danger btn-sm" id="btnResetAll">恢復成預設 10 頁完整範本</button>
+    </div>
+  </aside>
+
+  <section class="canvas-area">
+    <div class="page-tabs-bar">
+      <div class="page-pills" id="pagePillsContainer"></div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-primary btn-sm" id="btnAddPage">＋ 新增詞庫頁</button>
+        <button class="btn btn-danger btn-sm" id="btnDeletePage">刪除本頁</button>
+      </div>
+    </div>
+    <div id="activePageContainer" style="display:flex; flex-direction:column; align-items:center; gap:18px;"></div>
+  </section>
+</main>
+
+<!-- ===== TAB 3: INTERACTIVE SENTENCE BUILDER (單詞→短語→完整句＋語音＋擴充) ===== -->
+<main class="workspace full-width" id="tab-builder" style="display:none;">
+  <section class="canvas-area">
+    <div class="builder-container">
+      <div class="stage-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0; font-size:18px;">🧩 互動組句練習＆無限擴充（從單詞慢慢擴充到完整句）</h2>
+            <p style="margin:3px 0 0; font-size:12.5px; color:#64748b;">點下方詞卡組出句子 → 可直接「🔊 唸給同學聽」或「🌐 連去對應網路資源」，新增的單詞會自動同步到第 10 頁可列印造句卡！</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sm" id="btnPresetEx1">範例1：一起看豆腐媽媽</button>
+            <button class="btn btn-sm" id="btnPresetEx2">範例2：我喜歡坐特斯拉</button>
+            <button class="btn btn-sm" id="btnPresetEx3">範例3：我想去北部</button>
+            <button class="btn btn-sm" id="btnPresetEx4">範例4：不喜歡蟑螂</button>
+          </div>
+        </div>
+
+        <div class="level-tabs" id="builderLevelTabs">
+          <button class="level-btn" data-lv="1">Lv.1 單詞表達（選 1 個詞）</button>
+          <button class="level-btn" data-lv="2">Lv.2 兩詞短語（開頭＋東西／動作）</button>
+          <button class="level-btn active" data-lv="3">Lv.3 完整句子（4 欄自由無限組合）</button>
+        </div>
+
+        <div class="live-sentence-bar" id="liveSentenceBar"></div>
+
+        <div class="live-text-output">
+          <div class="live-big-sentence" id="liveBigSentence">請點選下方圖卡來組句子…</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-success" id="btnSpeakSentence">🔊 唸給同學聽</button>
+            <button class="btn btn-primary" id="btnSearchSentenceWeb">🌐 網路找相符照片／影片</button>
+            <button class="btn btn-danger" id="btnClearSentence">🗑️ 清空重組</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="builder-grid-4" id="builderColumnsGrid"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ===== TAB 4: FULL PRINT PREVIEW ===== -->
+<main class="workspace full-width" id="tab-preview" style="display:none;">
+  <section class="canvas-area">
+    <div class="print-banner">
+      <div>
+        <h3>🖨️ 整本溝通本預覽與列印（封面 ＋ 10 大主題自動分頁）</h3>
+        <p>列印請選 <b>A4 直向</b>、縮放 <b>100%（實際大小）</b>、勾選 <b>背景圖形</b>。造句擴充詞卡超過 1 頁會自動分頁，張張精準固定大小！</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <label class="checkbox-row" style="margin:0;"><input type="checkbox" id="printIncludeCover" checked />包含封面</label>
+        <label class="checkbox-row" style="margin:0;"><input type="checkbox" id="printIncludePages" checked />包含所有內頁</label>
+        <button class="btn btn-primary" id="btnPrintFromPreview">🖨️ 立即列印 / 另存 PDF</button>
+      </div>
+    </div>
+    <div id="previewAllSheets" style="display:flex; flex-direction:column; align-items:center; gap:24px;"></div>
+  </section>
+</main>
+
+<!-- ===== CARD EDITOR & WEB RESOURCE MODAL ===== -->
+<div class="modal-backdrop" id="cardModal">
+  <div class="modal">
+    <h3>
+      <span>✏️ 編輯圖卡＆連結相符網路資源</span>
+      <button class="btn btn-sm" id="modalTopClose">✕</button>
+    </h3>
+
+    <!-- Live Photo Preview + Instant Paste / Drop -->
+    <div class="modal-photo-preview-row" id="modalDropRow">
+      <div class="modal-preview-thumb" id="modalPreviewThumb">✨</div>
+      <div style="flex:1; min-width:0;">
+        <div id="modalPreviewStatus" style="font-size:13px; font-weight:800; color:#1e293b; margin-bottom:5px;">目前尚未設定照片（顯示符號）</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-success btn-sm" id="btnClipboardPaste">📋 一鍵貼上剪貼簿圖片</button>
+          <button class="btn btn-primary btn-sm" id="modalPickPhotoBtn">📁 從電腦選照片</button>
+          <button class="btn btn-danger btn-sm" id="modalRemovePhotoBtn">移除照片</button>
+        </div>
+        <div style="font-size:11px; color:#64748b; margin-top:4px;">支援：<b>右鍵複製圖片/位址 → Ctrl+V</b>，或<b>直接從 Google 把圖片拖進來</b>！</div>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div class="field">
+        <label>卡片主要文字</label>
+        <input type="text" id="modalCardLabel" />
+      </div>
+      <div class="field">
+        <label>預設圖示符號（無照片時顯示）</label>
+        <input type="text" id="modalCardEmoji" />
+      </div>
+    </div>
+    <div class="field">
+      <label>補充說明／副標（選填）</label>
+      <input type="text" id="modalCardSub" />
+    </div>
+
+    <!-- Web Resource Matching Box -->
+    <div class="web-resource-box">
+      <div style="font-size:13px; font-weight:800; color:#1e3a8a; margin-bottom:6px;">
+        🌐 依卡片文字搜尋相符的網路圖庫（ARASAAC 特教圖卡 ＋ 網路圖片）
+      </div>
+      <div class="web-search-row">
+        <input type="text" id="webSearchKeyword" placeholder="自動帶入卡片關鍵字，也可修改..." />
+        <button class="btn btn-primary btn-sm" id="btnSearchArasaac">🔍 搜特教圖庫</button>
+      </div>
+
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+        <button class="btn btn-sm" id="btnOpenGoogleImg">🖼️ Google 找實拍照</button>
+        <button class="btn btn-sm" id="btnOpenGoogleClipart">🎨 Google 找簡筆插畫</button>
+        <button class="btn btn-sm" id="btnOpenYouTube">🎬 YouTube 找相符影片</button>
+        <button class="btn btn-sm" id="btnOpenArasaacSite">🏫 ARASAAC 官網</button>
+      </div>
+
+      <div id="arasaacStatus" style="font-size:11.5px; color:#475569;">點擊「🔍 搜特教圖庫」立即找符合文字的免費特教 AAC 圖示（需連網）。</div>
+      <div class="arasaac-results" id="arasaacResults"></div>
+
+      <div class="paste-zone" id="modalPasteZone" tabindex="0">
+        📋 <b>圖片貼上／拖曳區：</b>點一下這個框再按 <b>Ctrl + V</b>，或直接把 Google／電腦裡的照片<b>拖曳放開在這裡</b>！
+      </div>
+
+      <div style="display:flex; gap:6px; margin-top:8px;">
+        <input type="text" id="modalImageUrlInput" placeholder="或在此貼上「複製圖片位址」(https://... 或 data:image/...)" style="flex:1; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;" />
+        <button class="btn btn-primary btn-sm" id="btnApplyImgUrl">套用網址圖</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>🔗 延伸網路資源連結（選填：如 SCHOOL 歌曲 YouTube、豆腐媽媽影片、特斯拉介紹頁）</label>
+      <div style="display:flex; gap:6px;">
+        <input type="url" id="modalResourceUrl" placeholder="貼上網頁或影片連結（互動組句時可直接點開）" />
+        <button class="btn btn-sm" id="btnTestResourceUrl">開啟連結</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>卡片分類邊框色</label>
+      <div class="color-dots" id="modalCardColorDots"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" id="modalCancelBtn">取消</button>
+      <button class="btn btn-primary" id="modalSaveBtn">儲存變更</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="singleCardPhotoInput" accept="image/*" style="display:none" />
+<div id="printRoot"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'comm_book_frieren_school_v3_10pages';
+
+  const CATEGORY_COLORS = [
+    { id: 'red',    name: '提醒紅', hex: '#e03131' },
+    { id: 'green',  name: '友善綠', hex: '#2f9e44' },
+    { id: 'yellow', name: '開頭黃', hex: '#e6a700' },
+    { id: 'orange', name: '物品橘', hex: '#e8590c' },
+    { id: 'blue',   name: '溝通藍', hex: '#1c7ed6' },
+    { id: 'purple', name: '應援紫', hex: '#9c36b5' },
+    { id: 'pink',   name: '溫馨粉', hex: '#d6336c' },
+    { id: 'slate',  name: '簡約灰', hex: '#495057' }
+  ];
+
+  const COVER_THEMES = [
+    { id: 'frieren-star', name: '芙莉蓮星空金框', sub: '魔導書星空 × 舞台金邊', swatch: 'linear-gradient(135deg, #1b254b, #364fc7 70%, #d4a853)' },
+    { id: 'bluemoon',     name: '蒼月草花海風',   sub: '芙莉蓮經典藍花 × 拍立得', swatch: 'linear-gradient(135deg, #a5d8ff, #748ffc, #edf2ff)' },
+    { id: 'idol',         name: 'SCHOOL 舞台應援風', sub: '夢幻紫藍燈海 × 偶像小卡', swatch: 'linear-gradient(135deg, #2b1f54, #5c3d99, #74c0fc)' },
+    { id: 'pastel',       name: '清新簡約手帳風', sub: '柔和粉紫薄荷 × 好辨識', swatch: 'linear-gradient(135deg, #e5dbff, #c3fae8, #fff3bf)' }
+  ];
+
+  const STICKER_OPTIONS = [
+    '✦ 芙莉蓮魔法', '✿ 蒼月草', '🎵 SCHOOL 應援', '🚗 特斯拉', '📺 豆腐媽媽', '💬 看圖一起聊'
+  ];
+
+  const CARD_PRESETS = {
+    '75x75': { w: 75, h: 75, cols: 2, rows: 3, label: '7.5 × 7.5 cm（每頁 6 張）' },
+    '85x65': { w: 85, h: 65, cols: 2, rows: 3, label: '8.5 × 6.5 cm（每頁 6 張橫式）' },
+    '60x60': { w: 60, h: 60, cols: 3, rows: 3, label: '6 × 6 cm（每頁 9 張）' },
+    '50x50': { w: 50, h: 50, cols: 3, rows: 4, label: '5 × 5 cm（每頁 12 張）' }
+  };
+
+  // Smart Chinese -> English AAC pictogram dictionary for accurate ARASAAC matching
+  const ZH_TO_EN_AAC = {
+    '蟑螂': 'cockroach', '螞蟻': 'ant', '蟲': 'insect', '蟲咬': 'mosquito', '咬': 'bite',
+    '擦藥': 'ointment', '藥': 'medicine', '老師': 'teacher', '幫我': 'help',
+    '北部': 'city', '台北': 'city', '特斯拉': 'electric car', '車': 'car', '坐': 'sit',
+    '照片': 'photograph', '手機': 'mobile phone', '筆': 'pencil', '電視': 'television',
+    '豆腐媽媽': 'television', '歌': 'music', '聽': 'listen', '去': 'go', '走': 'walk',
+    '揮手': 'wave', '前面': 'in front of', '看': 'look', '一起看': 'watch', '看到': 'see',
+    '等': 'wait', '好': 'yes', '不要': 'no', '沒關係': 'okay', '謝謝': 'thank you',
+    '對不起': 'sorry', '借': 'borrow', '還': 'give back', '寫': 'write', '手語': 'sign language',
+    '嘴': 'mouth', '慢': 'slow', '拉': 'pull', '碰': 'touch', '撞': 'bump', '遠': 'far',
+    '小心': 'careful', '坐旁邊': 'chair', '喜歡': 'like', '不喜歡': 'dislike', '想': 'want',
+    '我可以': 'I', '請你': 'please', '問': 'ask', '點頭': 'yes', '搖頭': 'no', '嗎': 'question'
+  };
+
+  function uid() { return 'id_' + Math.random().toString(36).slice(2, 9); }
+
+  function cleanKeyword(text) {
+    return String(text || '')
+      .replace(/[？?！!。，,、：「」『』（）()＿_\s]+/g, ' ')
+      .replace(/^我可以|^請你不要|^請你|^我有|^你有|^我去|^我會|^我不喜歡|^我喜歡|^我想/g, '')
+      .trim() || String(text || '').trim();
+  }
+
+  function mapToEnglishHints(zhText) {
+    const hints = [];
+    for (const [k, v] of Object.entries(ZH_TO_EN_AAC)) {
+      if (zhText.includes(k) && !hints.includes(v)) hints.push(v);
+    }
+    return hints;
+  }
+
+  function getDefaultState() {
+    return {
+      activeTab: 'cover',
+      activePageIndex: 0,
+      builderLevel: 3,
+      cover: {
+        theme: 'frieren-star',
+        layout: 'polaroid',
+        size: 'a4',
+        crestText: '✦ 芙莉蓮 × 團體 SCHOOL 專屬應援本 ✦',
+        title: '我的溝通本',
+        subtitle: '看圖片一起聊・從單詞慢慢組出完整句子',
+        studentName: '姓名：＿＿＿＿＿',
+        groupName: '最喜歡：芙莉蓮・SCHOOL・特斯拉',
+        primaryImg: null,
+        primaryCaption: '✦ 芙莉蓮',
+        primaryZoom: 100,
+        primaryPosY: 50,
+        secondaryImg: null,
+        secondaryCaption: '🎵 SCHOOL',
+        stickers: ['✦ 芙莉蓮魔法', '✿ 蒼月草', '🎵 SCHOOL 應援', '🚗 特斯拉', '💬 看圖一起聊']
+      },
+      settings: {
+        cardSize: '75x75',
+        fontSize: 'normal',
+        imageFit: 'contain',
+        imageFitMigrated: true,
+        cutLines: true,
+        bindingMargin: true,
+        showSubtitle: false,
+        showPageHeader: true
+      },
+      pages: [
+        // P1: 先問，再做
+        {
+          id: uid(), type: 'steps',
+          title: '🛑 先問，再做（4 步驟）',
+          guide: '想找同學借東西或一起看之前，先照這 4 個步驟做：',
+          color: '#e03131',
+          steps: [
+            { id: uid(), stepNo: '步驟 ①', label: '走到同學「前面」', sub: '不要從後面靠過去', emoji: '🚶', img: null, color: '#e03131', url: '' },
+            { id: uid(), stepNo: '步驟 ②', label: '揮揮手，等同學看我', sub: '同學看著我，再開始', emoji: '👋', img: null, color: '#e8590c', url: '' },
+            { id: uid(), stepNo: '步驟 ③', label: '指圖卡／比手語問「可以…嗎？」', sub: '不要直接拿、直接看', emoji: '🙋', img: null, color: '#1c7ed6', url: '' },
+            { id: uid(), stepNo: '步驟 ④', label: '等同學回答', sub: '看同學點頭、搖頭或指圖卡', emoji: '⏳', img: null, color: '#9c36b5', url: '' }
+          ],
+          branches: [
+            { id: uid(), tag: '同學 👍 點頭 ／ 指 ✅', label: '比「謝謝」，再拿／再看', sub: '開心地一起分享！', emoji: '✅', img: null, color: '#2f9e44', url: '' },
+            { id: uid(), tag: '同學 🙅 搖頭 ／ 指 ❌', label: '比「好，沒關係」，走開', sub: '可以去聽 SCHOOL 的歌或找老師', emoji: '❌', img: null, color: '#e03131', url: '' }
+          ]
+        },
+        // P2: 給同學回答
+        {
+          id: uid(), type: 'cards',
+          title: '👀 給同學：請你這樣回答我',
+          guide: '📢 我聽不清楚，請你用手指圖片回答我！',
+          color: '#1c7ed6',
+          cards: [
+            { id: uid(), label: '好', sub: '可以喔', emoji: '✅', img: null, color: '#2f9e44', url: '' },
+            { id: uid(), label: '不要', sub: '現在不方便', emoji: '❌', img: null, color: '#e03131', url: '' },
+            { id: uid(), label: '等一下', sub: '稍等一下下', emoji: '⏳', img: null, color: '#e6a700', url: '' },
+            { id: uid(), label: '用完再給你', sub: '我先用完', emoji: '🔙', img: null, color: '#1c7ed6', url: '' },
+            { id: uid(), label: '你先問老師', sub: '找老師確認', emoji: '🙋', img: null, color: '#9c36b5', url: '' },
+            { id: uid(), label: '我寫給你看', sub: '用寫的溝通', emoji: '✍️', img: null, color: '#e8590c', url: '' }
+          ]
+        },
+        // P3: 和我說話的小撇步
+        {
+          id: uid(), type: 'cards',
+          title: '💬 和我說話的小撇步',
+          guide: '給同學的小提醒：這樣跟我說話，我會更懂你喔！',
+          color: '#2f9e44',
+          cards: [
+            { id: uid(), label: '看著我的臉', sub: '面對面說話', emoji: '👀', img: null, color: '#2f9e44', url: '' },
+            { id: uid(), label: '說慢一點、嘴巴清楚', sub: '讓我容易看懂', emoji: '🐢', img: null, color: '#2f9e44', url: '' },
+            { id: uid(), label: '可以寫、指圖、比手語', sub: '多一種方式溝通', emoji: '✍️', img: null, color: '#1c7ed6', url: '' },
+            { id: uid(), label: '要叫我：到我前面揮手', sub: '從前面打招呼', emoji: '👋', img: null, color: '#2f9e44', url: '' },
+            { id: uid(), label: '不要從後面拉我', sub: '我會嚇一跳', emoji: '🚫', img: null, color: '#e03131', url: '' },
+            { id: uid(), label: '我有問你，請回答我', sub: '點頭搖頭或指圖', emoji: '😀', img: null, color: '#1c7ed6', url: '' }
+          ]
+        },
+        // P4: 詞庫 ①
+        {
+          id: uid(), type: 'cards',
+          title: '📚 詞庫 ① 被碰到、被撞到', guide: '', color: '#e03131',
+          cards: [
+            { id: uid(), label: '你碰到我了', sub: '', emoji: '😠', img: null, color: '#e03131', url: '' },
+            { id: uid(), label: '我不喜歡被碰', sub: '', emoji: '🙅', img: null, color: '#e03131', url: '' },
+            { id: uid(), label: '請你小心一點', sub: '', emoji: '🙏', img: null, color: '#e8590c', url: '' },
+            { id: uid(), label: '請你離我遠一點', sub: '', emoji: '↔️', img: null, color: '#e8590c', url: '' },
+            { id: uid(), label: '沒關係', sub: '', emoji: '😊', img: null, color: '#2f9e44', url: '' },
+            { id: uid(), label: '對不起，我撞到你了', sub: '', emoji: '🙇', img: null, color: '#1c7ed6', url: '' }
+          ]
+        },
+        // P5: 詞庫 ②
+        {
+          id: uid(), type: 'cards',
+          title: '📚 詞庫 ② 想借東西', guide: '', color: '#e8590c',
+          cards: [
+            { id: uid(), label: '可以借我＿＿＿嗎？', sub: '', emoji: '🙋', img: null, color: '#e8590c', url: '' },
+            { id: uid(), label: '我用完會還你', sub: '', emoji: '🔙', img: null, color: '#e8590c', url: '' },
+            { id: uid(), label: '謝謝', sub: '', emoji: '🙏', img: null, color: '#2f9e44', url: '' },
+            { id: uid(), label: '好，我等你用完', sub: '', emoji: '⏳', img: null, color: '#1c7ed6', url: '' },
+            { id: uid(), label: '好，沒關係', sub: '', emoji: '😊', img: null, color: '#2f9e44', url: '' },
+            { id: uid(), label: '還給你，謝謝', sub: '', emoji: '👋', img: null, color: '#2f9e44', url: '' }
+          ]
+        },
+        // P6: 詞庫 ③
+        {
+          id: uid(), type: 'cards',
+          title: '📚 詞庫 ③ 想一起看／坐旁邊', guide: '', color: '#9c36b5',
+          cards: [
+            { id: uid(), label: '我可以一起看嗎？', sub: '', emoji: '📺', img: null, color: '#9c36b5', url: '' },
+            { id: uid(), label: '我可以看你的手機嗎？', sub: '', emoji: '📱', img: null, color: '#9c36b5', url: '' },
+            { id: uid(), label: '我可以坐你旁邊嗎？', sub: '', emoji: '🪑', img: null, color: '#9c36b5', url: '' },
+            { id: uid(), label: '你在看什麼？', sub: '', emoji: '👀', img: null, color: '#1c7ed6', url: '' },
+            { id: uid(), label: '謝謝你給我看', sub: '', emoji: '🙏', img: null, color: '#2f9e44', url: '' },
+            { id: uid(), label: '我先走了', sub: '', emoji: '👋', img: null, color: '#495057', url: '' }
+          ]
+        },
+        // P7: 詞庫 ④
+        {
+          id: uid(), type: 'cards',
+          title: '📚 詞庫 ④ 同學說「不要」的時候',
+          guide: '同學說不要也沒關係，我可以這樣讓自己心情變好：',
+          color: '#d6336c',
+          cards: [
+            { id: uid(), label: '好，沒關係', sub: '', emoji: '😊', img: null, color: '#2f9e44', url: '' },
+            { id: uid(), label: '我等一下再問', sub: '', emoji: '⏳', img: null, color: '#e6a700', url: '' },
+            { id: uid(), label: '我去做別的事', sub: '', emoji: '🚶', img: null, color: '#1c7ed6', url: '' },
+            { id: uid(), label: '我去聽 SCHOOL 的歌', sub: '可連到 SCHOOL 歌曲或放照片', emoji: '🎵', img: null, color: '#9c36b5', url: 'https://www.youtube.com/results?search_query=SCOOL+%E6%AD%8C' },
+            { id: uid(), label: '我去找老師', sub: '', emoji: '🙋', img: null, color: '#e8590c', url: '' },
+            { id: uid(), label: '＿＿＿＿＿＿', sub: '留給學生自己寫最想做的事', emoji: '✨', img: null, color: '#d6336c', url: '' }
+          ]
+        },
+        // P8: 詞庫 ⑤ 看到蟲子／怕蟲 (NEW!)
+        {
+          id: uid(), type: 'cards',
+          title: '📚 詞庫 ⑤ 看到蟲子／怕蟲',
+          guide: '看到蟲子不要慌，指圖卡找人幫忙或擦藥：',
+          color: '#e03131',
+          cards: [
+            { id: uid(), label: '我不喜歡蟑螂', sub: '', emoji: '🪳', img: null, color: '#e03131', url: '' },
+            { id: uid(), label: '我不喜歡螞蟻', sub: '', emoji: '🐜', img: null, color: '#e03131', url: '' },
+            { id: uid(), label: '我會被蟲咬', sub: '', emoji: '🦟', img: null, color: '#e8590c', url: '' },
+            { id: uid(), label: '有蟲！請幫我', sub: '', emoji: '🆘', img: null, color: '#e03131', url: '' },
+            { id: uid(), label: '老師，這裡有蟲', sub: '', emoji: '🙋', img: null, color: '#e6a700', url: '' },
+            { id: uid(), label: '我被咬了，我要擦藥', sub: '', emoji: '🧴', img: null, color: '#1c7ed6', url: '' }
+          ]
+        },
+        // P9: 詞庫 ⑥ 我想去、我喜歡（聊天用） (NEW!)
+        {
+          id: uid(), type: 'cards',
+          title: '📚 詞庫 ⑥ 我想去、我喜歡（聊天用）',
+          guide: '跟同學分享我喜歡的事、開啟聊天話題：',
+          color: '#3b5bdb',
+          cards: [
+            { id: uid(), label: '我想去北部', sub: '', emoji: '🏙️', img: null, color: '#1c7ed6', url: 'https://www.google.com/search?tbm=isch&q=%E5%8F%B0%E7%81%A3%E5%8C%97%E9%83%A8%E6%99%AF%E9%BB%9E' },
+            { id: uid(), label: '我喜歡特斯拉', sub: '', emoji: '🚗', img: null, color: '#e03131', url: 'https://www.google.com/search?tbm=isch&q=Tesla+%E7%89%B9%E6%96%AF%E6%8B%89' },
+            { id: uid(), label: '我喜歡 SCHOOL', sub: '', emoji: '🎵', img: null, color: '#9c36b5', url: 'https://www.youtube.com/results?search_query=SCOOL' },
+            { id: uid(), label: '你有去過北部嗎？', sub: '', emoji: '🗺️', img: null, color: '#1c7ed6', url: '' },
+            { id: uid(), label: '你有看過特斯拉嗎？', sub: '', emoji: '🚗', img: null, color: '#e03131', url: '' },
+            { id: uid(), label: '我可以給你看照片嗎？', sub: '', emoji: '📱', img: null, color: '#2f9e44', url: '' }
+          ]
+        },
+        // P10: 自己組句子（大幅擴充＋無限新增＋自動分頁列印！）
+        {
+          id: uid(), type: 'sentence',
+          title: '🧩 自己組句子（可無限擴充單詞）',
+          guide: '從每一欄選一個，排起來拿給同學看（也可以先從 1～2 個詞開始，再慢慢加長成完整句子！）。',
+          color: '#3b5bdb',
+          columns: [
+            {
+              id: uid(), title: '① 開頭', color: '#e6a700',
+              cards: [
+                { id: uid(), label: '我可以', emoji: '🙋', img: null, color: '#e6a700', url: '' },
+                { id: uid(), label: '請你', emoji: '🙏', img: null, color: '#e6a700', url: '' },
+                { id: uid(), label: '請你不要', emoji: '🙅', img: null, color: '#e6a700', url: '' },
+                { id: uid(), label: '我想', emoji: '🙋', img: null, color: '#e6a700', url: '' },
+                { id: uid(), label: '我不喜歡', emoji: '😣', img: null, color: '#e6a700', url: '' },
+                { id: uid(), label: '我喜歡', emoji: '❤️', img: null, color: '#e6a700', url: '' }
+              ]
+            },
+            {
+              id: uid(), title: '② 做什麼', color: '#2f9e44',
+              cards: [
+                { id: uid(), label: '借', emoji: '🤲', img: null, color: '#2f9e44', url: '' },
+                { id: uid(), label: '一起看', emoji: '👀', img: null, color: '#2f9e44', url: '' },
+                { id: uid(), label: '坐旁邊', emoji: '🪑', img: null, color: '#2f9e44', url: '' },
+                { id: uid(), label: '碰我', emoji: '✋', img: null, color: '#2f9e44', url: '' },
+                { id: uid(), label: '去', emoji: '🚶', img: null, color: '#2f9e44', url: '' },
+                { id: uid(), label: '看到', emoji: '👀', img: null, color: '#2f9e44', url: '' },
+                { id: uid(), label: '坐', emoji: '🚗', img: null, color: '#2f9e44', url: '' },
+                { id: uid(), label: '聽', emoji: '🎵', img: null, color: '#2f9e44', url: '' }
+              ]
+            },
+            {
+              id: uid(), title: '③ 東西／地點', color: '#e8590c',
+              cards: [
+                { id: uid(), label: '筆', emoji: '✏️', img: null, color: '#e8590c', url: '' },
+                { id: uid(), label: '手機', emoji: '📱', img: null, color: '#e8590c', url: '' },
+                { id: uid(), label: '豆腐媽媽', emoji: '📺', img: null, color: '#e8590c', url: 'https://www.youtube.com/results?search_query=%E8%B1%86%E8%85%90%E5%AA%BD%E5%AA%BD' },
+                { id: uid(), label: '北部', emoji: '🏙️', img: null, color: '#e8590c', url: 'https://www.google.com/search?tbm=isch&q=%E5%8F%B0%E7%81%A3%E5%8C%97%E9%83%A8%E6%99%AF%E9%BB%9E' },
+                { id: uid(), label: '蟑螂／螞蟻', emoji: '🪳', img: null, color: '#e8590c', url: '' },
+                { id: uid(), label: '特斯拉', emoji: '🚗', img: null, color: '#e8590c', url: 'https://www.google.com/search?tbm=isch&q=Tesla+%E7%89%B9%E6%96%AF%E6%8B%89' },
+                { id: uid(), label: 'SCHOOL', emoji: '🎵', img: null, color: '#e8590c', url: 'https://www.youtube.com/results?search_query=SCOOL' },
+                { id: uid(), label: '＿＿＿＿', emoji: '✨', img: null, color: '#e8590c', url: '' }
+              ]
+            },
+            {
+              id: uid(), title: '④ 結尾', color: '#1c7ed6',
+              cards: [
+                { id: uid(), label: '嗎？', emoji: '❓', img: null, color: '#1c7ed6', url: '' },
+                { id: uid(), label: '謝謝', emoji: '🙏', img: null, color: '#1c7ed6', url: '' },
+                { id: uid(), label: '好嗎？', emoji: '😊', img: null, color: '#1c7ed6', url: '' },
+                { id: uid(), label: '！', emoji: '❗', img: null, color: '#1c7ed6', url: '' }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+  }
+
+  let state = loadState();
+  let editingTarget = null;
+  let pendingUploadTarget = null;
+  let liveSentenceItems = []; // [{ colIdx, card }]
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.cover && Array.isArray(parsed.pages)) {
+          if (parsed.settings && !parsed.settings.imageFitMigrated) {
+            parsed.settings.imageFit = 'contain';
+            parsed.settings.imageFitMigrated = true;
+          }
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    return getDefaultState();
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch (e) { showToast('⚠️ 照片容量較大，建議按右上角「💾 存檔」備份！'); }
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  function readAndCompressImage(file, maxDim = 900) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const rawUrl = e.target.result;
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let { width, height } = img;
+            if (!width || !height) { resolve(rawUrl); return; }
+            if (width > maxDim || height > maxDim) {
+              const r = Math.min(maxDim / width, maxDim / height);
+              width = Math.round(width * r); height = Math.round(height * r);
+            }
+            const c = document.createElement('canvas');
+            c.width = width; c.height = height;
+            c.getContext('2d').drawImage(img, 0, 0, width, height);
+            resolve(c.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.86));
+          } catch (err) {
+            resolve(rawUrl);
+          }
+        };
+        img.onerror = () => resolve(rawUrl);
+        img.src = rawUrl;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function getSentencePage() {
+    return state.pages.find(p => p.type === 'sentence');
+  }
+
+  function findCardByRef(ref) {
+    const page = state.pages[ref.pageIdx];
+    if (!page) return null;
+    if (ref.kind === 'card') return page.cards.find(c => c.id === ref.cardId);
+    if (ref.kind === 'step') return page.steps.find(c => c.id === ref.cardId);
+    if (ref.kind === 'branch') return page.branches.find(c => c.id === ref.cardId);
+    if (ref.kind === 'sent') {
+      const col = page.columns[ref.colIdx];
+      return col ? col.cards.find(c => c.id === ref.cardId) : null;
+    }
+    return null;
+  }
+
+  // ===== COVER =====
+  function getCoverDecorSVG(theme) {
+    if (theme === 'frieren-star' || theme === 'idol') {
+      const col = theme === 'idol' ? '#a5d8ff' : '#d4a853';
+      return `<svg class="cover-decor-svg" viewBox="0 0 800 1131" preserveAspectRatio="none">
+        <g fill="none" stroke="${col}" stroke-opacity="0.24">
+          <circle cx="400" cy="490" r="300" stroke-width="1.5" stroke-dasharray="8 8"/>
+          <circle cx="400" cy="490" r="255" stroke-width="1"/>
+        </g>
+        <g fill="#f3d98b" fill-opacity="0.7">
+          <path d="M90 95 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4z"/>
+          <path d="M710 140 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+          <path d="M120 960 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4z"/>
+        </g></svg>`;
+    }
+    return `<svg class="cover-decor-svg" viewBox="0 0 800 1131" preserveAspectRatio="none">
+      <g fill="#748ffc" fill-opacity="0.14"><circle cx="80" cy="110" r="70"/><circle cx="730" cy="180" r="90"/><circle cx="95" cy="990" r="85"/></g></svg>`;
+  }
+
+  function renderCoverHTML(cover, isInteractive = true) {
+    const pStyle = `transform: scale(${cover.primaryZoom / 100}); object-position: 50% ${cover.primaryPosY}%;`;
+    const pInner = cover.primaryImg
+      ? `<img src="${cover.primaryImg}" style="${pStyle}" />`
+      : `<div class="photo-placeholder"><div style="font-size:32pt;">✨</div><div class="ph-tip">放學生自選的<br/>芙莉蓮圖片</div><div class="ph-sub">${isInteractive ? '點這裡上傳' : ''}</div></div>`;
+    const sInner = cover.secondaryImg
+      ? `<img src="${cover.secondaryImg}" />`
+      : `<div class="photo-placeholder"><div style="font-size:30pt;">🎵</div><div class="ph-tip">放學生自選的<br/>團體 SCHOOL 照片</div><div class="ph-sub">${isInteractive ? '點這裡上傳' : ''}</div></div>`;
+
+    let photosHtml = '';
+    if (cover.layout === 'polaroid') {
+      photosHtml = `
+        <div class="polaroid-card polaroid-dual tilt-left" ${isInteractive ? 'data-cover-click="primary"' : ''}>
+          <div class="polaroid-img-wrap">${pInner}</div><div class="polaroid-caption">${escapeHtml(cover.primaryCaption || '✦ 芙莉蓮')}</div>
+        </div>
+        <div class="polaroid-card polaroid-dual tilt-right" ${isInteractive ? 'data-cover-click="secondary"' : ''}>
+          <div class="polaroid-img-wrap">${sInner}</div><div class="polaroid-caption">${escapeHtml(cover.secondaryCaption || '🎵 SCHOOL')}</div>
+        </div>`;
+    } else if (cover.layout === 'badge') {
+      photosHtml = `
+        <div class="polaroid-card polaroid-single" ${isInteractive ? 'data-cover-click="primary"' : ''}>
+          <div class="polaroid-img-wrap">${pInner}</div><div class="polaroid-caption">${escapeHtml(cover.primaryCaption || '✦ 芙莉蓮')}</div>
+        </div>
+        <div class="cover-badge-overlay" ${isInteractive ? 'data-cover-click="secondary"' : ''}>${sInner}</div>`;
+    } else {
+      photosHtml = `<div class="polaroid-card polaroid-single" ${isInteractive ? 'data-cover-click="primary"' : ''}><div class="polaroid-img-wrap">${pInner}</div><div class="polaroid-caption">${escapeHtml(cover.primaryCaption || '✦ 我的最愛')}</div></div>`;
+    }
+
+    const stickersHtml = (cover.stickers || []).length
+      ? `<div class="cover-stickers-bar">${cover.stickers.map(s => `<span class="cover-sticker-chip">${escapeHtml(s)}</span>`).join('')}</div>` : '';
+
+    return `<div class="cover-canvas cover-theme-${cover.theme}">${getCoverDecorSVG(cover.theme)}
+      <div class="cover-frame-outer">
+        <div class="school-crest">${escapeHtml(cover.crestText)}</div>
+        <div class="cover-title-block">
+          <h2 class="cover-main-title">${escapeHtml(cover.title || '我的溝通本')}</h2>
+          <p class="cover-sub-title">${escapeHtml(cover.subtitle || '')}</p>
+        </div>
+        <div class="cover-photos-stage">${photosHtml}</div>
+        ${stickersHtml}
+        <div class="cover-info-box"><span>${escapeHtml(cover.studentName || '')}</span><span>${escapeHtml(cover.groupName || '')}</span></div>
+      </div></div>`;
+  }
+
+  // ===== PAGE RENDERERS (returns array of A4 sheet inner HTMLs to support auto-pagination!) =====
+  function renderHeaderGuide(page, pageNumLabel, metaText) {
+    const s = state.settings;
+    const h = s.showPageHeader ? `
+      <div class="comm-page-header" style="border-bottom-color:${page.color}44;">
+        <div class="comm-page-title">
+          <span class="comm-page-badge" style="background:${page.color};">${escapeHtml(pageNumLabel)}</span>
+          <span>${escapeHtml(page.title)}</span>
+        </div>
+        <div class="comm-page-meta">${escapeHtml(metaText)}</div>
+      </div>` : '';
+    const g = page.guide ? `<div class="page-guide-banner">${escapeHtml(page.guide)}</div>` : '';
+    return h + g;
+  }
+
+  function renderPageSheets(page, pageIndex, isInteractive = true) {
+    const s = state.settings;
+    const bindHoles = s.bindingMargin ? '<div class="binding-holes"><div class="binding-hole"></div><div class="binding-hole"></div><div class="binding-hole"></div></div>' : '';
+    const bindCls = s.bindingMargin ? 'with-binding' : '';
+
+    if (page.type === 'steps') {
+      const stepsHtml = page.steps.map(st => `
+        <div class="step-card" style="border-color:${st.color};">
+          <span class="step-badge" style="background:${st.color};">${escapeHtml(st.stepNo)}</span>
+          ${isInteractive ? `<div class="card-hover-tools"><button class="card-tool-btn" data-edit-ref="step:${st.id}" title="網路找圖／編輯">🌐</button></div>` : ''}
+          <div class="card-img-area" ${isInteractive ? `data-edit-ref="step:${st.id}"` : ''}>
+            ${st.img ? `<img src="${st.img}" style="object-fit:${s.imageFit};" />` : `<span style="font-size:36pt;">${escapeHtml(st.emoji || '📷')}</span>`}
+            ${isInteractive ? `<span class="card-img-hint">📷 選照／🌐 網路找圖</span>` : ''}
+          </div>
+          <div class="card-text-area" style="min-height:17mm; padding:2mm;">
+            ${isInteractive
+              ? `<input class="card-label-input" data-inline="step:label:${st.id}" value="${escapeHtml(st.label)}" style="font-size:12.5pt;" />
+                 <input class="card-sub-input" data-inline="step:sub:${st.id}" value="${escapeHtml(st.sub || '')}" style="font-size:9.5pt; color:#e03131;" />`
+              : `<div style="font-size:12.5pt; font-weight:800;">${escapeHtml(st.label)}</div><div style="font-size:9.5pt; font-weight:700; color:#e03131; margin-top:2px;">${escapeHtml(st.sub || '')}</div>`}
+          </div>
+        </div>`).join('');
+
+      const branchesHtml = page.branches.map(br => `
+        <div class="branch-card" style="border-color:${br.color};">
+          <div class="branch-top-tag" style="background:${br.color};">${escapeHtml(br.tag)}</div>
+          ${isInteractive ? `<div class="card-hover-tools" style="top:28px;"><button class="card-tool-btn" data-edit-ref="branch:${br.id}" title="網路找圖／編輯">🌐</button></div>` : ''}
+          <div class="card-img-area" ${isInteractive ? `data-edit-ref="branch:${br.id}"` : ''}>
+            ${br.img ? `<img src="${br.img}" style="object-fit:${s.imageFit};" />` : `<span style="font-size:32pt;">${escapeHtml(br.emoji || '👍')}</span>`}
+            ${isInteractive ? `<span class="card-img-hint">📷 選照／🌐 網路找圖</span>` : ''}
+          </div>
+          <div class="card-text-area" style="min-height:15mm; padding:1.5mm 2mm;">
+            ${isInteractive
+              ? `<input class="card-label-input" data-inline="branch:label:${br.id}" value="${escapeHtml(br.label)}" style="font-size:12.5pt;" />
+                 <input class="card-sub-input" data-inline="branch:sub:${br.id}" value="${escapeHtml(br.sub || '')}" style="font-size:9pt;" />`
+              : `<div style="font-size:12.5pt; font-weight:800;">${escapeHtml(br.label)}</div><div style="font-size:9pt; color:#475569; margin-top:1px;">${escapeHtml(br.sub || '')}</div>`}
+          </div>
+        </div>`).join('');
+
+      return [{
+        label: `第 ${pageIndex + 1} 頁：${page.title}`,
+        html: `${bindHoles}<div class="comm-sheet-inner ${bindCls}">
+          ${renderHeaderGuide(page, `第 ${pageIndex + 1} 頁`, '行動步驟大圖卡')}
+          <div class="steps-grid">${stepsHtml}</div>
+          <div class="steps-divider">⬇️ 看到同學回答後，接著這樣做：</div>
+          <div class="branch-grid">${branchesHtml}</div>
+        </div>`
+      }];
+    }
+
+    if (page.type === 'sentence') {
+      // Auto-paginate every 4 rows so unlimited words ALWAYS fit cleanly at exact fixed size!
+      const ROWS_PER_SHEET = 4;
+      const maxLen = Math.max(1, ...page.columns.map(c => c.cards.length));
+      const totalChunks = Math.ceil(maxLen / ROWS_PER_SHEET);
+      const sheets = [];
+
+      for (let chunk = 0; chunk < totalChunks; chunk++) {
+        const start = chunk * ROWS_PER_SHEET;
+        const end = start + ROWS_PER_SHEET;
+        const isLast = chunk === totalChunks - 1;
+
+        const colsHtml = page.columns.map((col, colIdx) => {
+          const slice = col.cards.slice(start, end);
+          return `<div class="sent-col">
+            <div class="sent-col-header" style="background:${col.color};">${escapeHtml(col.title)}</div>
+            ${slice.map(cd => `
+              <div class="sent-card ${s.cutLines ? 'cut-outline' : ''}" style="border-color:${cd.color || col.color};">
+                ${isInteractive && cd.url ? `<a class="card-link-dot" href="${escapeHtml(cd.url)}" target="_blank" title="開啟網路資源">🔗</a>` : ''}
+                ${isInteractive ? `<div class="card-hover-tools">
+                  <button class="card-tool-btn" data-edit-ref="sent:${colIdx}:${cd.id}" title="網路找圖／編輯">🌐</button>
+                  <button class="card-tool-btn" data-sent-del="${colIdx}:${cd.id}" title="刪除">✕</button>
+                </div>` : ''}
+                <div class="card-img-area" ${isInteractive ? `data-edit-ref="sent:${colIdx}:${cd.id}"` : ''}>
+                  ${cd.img ? `<img src="${cd.img}" style="object-fit:${s.imageFit};" />` : `<span style="font-size:21pt;">${escapeHtml(cd.emoji || '🖼️')}</span>`}
+                  ${isInteractive ? `<span class="card-img-hint">🌐 找圖/換照</span>` : ''}
+                </div>
+                <div class="card-text-area" style="min-height:8.5mm; padding:1mm;">
+                  ${isInteractive
+                    ? `<input class="card-label-input" data-inline="sent:label:${colIdx}:${cd.id}" value="${escapeHtml(cd.label)}" style="font-size:10.5pt;" />`
+                    : `<div style="font-size:10.5pt; font-weight:800;">${escapeHtml(cd.label)}</div>`}
+                </div>
+              </div>`).join('')}
+            ${isInteractive && isLast ? `<button class="sent-add-btn" data-sent-add="${colIdx}">＋ 新增單詞</button>` : ''}
+          </div>`;
+        }).join('');
+
+        const bottomBlock = isLast ? `
+          <div class="examples-strip">
+            <b>💡 組合示範（從單詞慢慢擴充成句子）：</b>
+            🙋我可以＋👀一起看＋📺豆腐媽媽＋❓嗎？ ｜ 🙋我可以＋🤲借＋✏️筆＋❓嗎？ ｜ 🙅請你不要＋✋碰我＋🙏謝謝 ｜ ❤️我喜歡＋🚗坐＋🚗特斯拉 ｜ 🙋我想＋🚶去＋🏙️北部
+          </div>
+          <div class="sentence-strip-box">
+            <div class="sentence-strip-title">🧩 魔鬼氈造句條：把選好的固定小卡排在下面，拿給同學看！</div>
+            <div class="sentence-strip-slots">
+              ${page.columns.map(col => `<div class="strip-slot" style="border-color:${col.color}; color:${col.color};">${escapeHtml(col.title)}</div>`).join('')}
+            </div>
+          </div>` : `<div class="examples-strip" style="margin-top:auto;">👉 還有更多擴充單詞在下一頁（共 ${totalChunks} 張造句卡頁，尺寸完全一致可混搭！）</div>`;
+
+        sheets.push({
+          label: `第 ${pageIndex + 1} 頁（${chunk + 1}/${totalChunks}）：${page.title}`,
+          html: `${bindHoles}<div class="comm-sheet-inner ${bindCls}">
+            ${renderHeaderGuide(page, `第 ${pageIndex + 1} 頁 (${chunk + 1}/${totalChunks})`, '固定小卡 4.3×3.7 cm・無限擴充')}
+            <div class="sentence-cols">${colsHtml}</div>
+            ${bottomBlock}
+          </div>`
+        });
+      }
+      return sheets;
+    }
+
+    // Standard cards page
+    const preset = CARD_PRESETS[s.cardSize] || CARD_PRESETS['75x75'];
+    const fontMap = {
+      compact: preset.h <= 50 ? '10.5pt' : '12.5pt',
+      normal:  preset.h <= 50 ? '12.5pt' : (preset.h >= 75 ? '15.5pt' : '14pt'),
+      large:   preset.h <= 50 ? '14pt'   : (preset.h >= 75 ? '18pt'   : '16pt')
+    };
+    const labelSize = fontMap[s.fontSize] || '15.5pt';
+    const emojiSize = preset.h <= 50 ? '22pt' : (preset.h >= 75 ? '38pt' : '30pt');
+    const textMinH = s.showSubtitle ? '16mm' : '12.5mm';
+
+    const cardsHtml = page.cards.map(card => {
+      const bc = card.color || page.color || '#3b5bdb';
+      return `<div class="comm-card ${s.cutLines ? 'cut-outline' : ''}" style="width:${preset.w}mm; height:${preset.h}mm; border-color:${bc};">
+        ${isInteractive && card.url ? `<a class="card-link-dot" href="${escapeHtml(card.url)}" target="_blank" title="開啟對應網路資源">🔗</a>` : ''}
+        ${isInteractive ? `<div class="card-hover-tools">
+          <button class="card-tool-btn" data-edit-ref="card:${card.id}" title="🌐 網路找圖／編輯">🌐</button>
+          <button class="card-tool-btn" data-card-move="left:${card.id}" title="往前移">←</button>
+          <button class="card-tool-btn" data-card-move="right:${card.id}" title="往後移">→</button>
+          <button class="card-tool-btn" data-card-del="${card.id}" title="刪除">✕</button>
+        </div>` : ''}
+        <div class="card-img-area" ${isInteractive ? `data-edit-ref="card:${card.id}"` : ''}>
+          ${card.img ? `<img src="${card.img}" style="object-fit:${s.imageFit};" />` : `<span style="font-size:${emojiSize};">${escapeHtml(card.emoji || '🖼️')}</span>`}
+          ${isInteractive ? `<span class="card-img-hint">📷 選照／🌐 依文字找網圖</span>` : ''}
+        </div>
+        <div class="card-text-area" style="min-height:${textMinH};">
+          ${isInteractive
+            ? `<input class="card-label-input" data-inline="card:label:${card.id}" value="${escapeHtml(card.label)}" style="font-size:${labelSize};" />
+               ${s.showSubtitle ? `<input class="card-sub-input" data-inline="card:sub:${card.id}" value="${escapeHtml(card.sub || '')}" placeholder="補充說明..." />` : ''}`
+            : `<div style="font-size:${labelSize}; font-weight:800; line-height:1.18;">${escapeHtml(card.label)}</div>
+               ${s.showSubtitle && card.sub ? `<div style="font-size:8.5pt; color:#475569; margin-top:1px;">${escapeHtml(card.sub)}</div>` : ''}`}
+        </div>
+      </div>`;
+    }).join('');
+
+    return [{
+      label: `第 ${pageIndex + 1} 頁：${page.title}（固定 ${preset.w/10}×${preset.h/10} cm）`,
+      html: `${bindHoles}<div class="comm-sheet-inner ${bindCls}">
+        ${renderHeaderGuide(page, `第 ${pageIndex + 1} 頁`, `固定尺寸 ${preset.w/10}×${preset.h/10} cm`)}
+        <div class="cards-grid" style="grid-template-columns: repeat(${preset.cols}, ${preset.w}mm);">${cardsHtml}</div>
+      </div>`
+    }];
+  }
+
+  // ===== UI RENDERERS =====
+  function renderCoverControls() {
+    const grid = document.getElementById('coverThemeGrid');
+    grid.innerHTML = COVER_THEMES.map(t => `
+      <button type="button" class="theme-option ${state.cover.theme === t.id ? 'active' : ''}" data-theme="${t.id}">
+        <div class="theme-swatch" style="background:${t.swatch};"></div>
+        <div class="t-name">${t.name}</div><div class="t-sub">${t.sub}</div>
+      </button>`).join('');
+    grid.querySelectorAll('.theme-option').forEach(btn => btn.addEventListener('click', () => { state.cover.theme = btn.dataset.theme; saveState(); renderAll(); }));
+
+    const stWrap = document.getElementById('stickerPills');
+    stWrap.innerHTML = STICKER_OPTIONS.map(st => `<span class="pill ${(state.cover.stickers||[]).includes(st) ? 'active' : ''}" data-st="${escapeHtml(st)}">${escapeHtml(st)}</span>`).join('');
+    stWrap.querySelectorAll('.pill').forEach(p => p.addEventListener('click', () => {
+      const arr = state.cover.stickers || []; const i = arr.indexOf(p.dataset.st);
+      if (i >= 0) arr.splice(i, 1); else arr.push(p.dataset.st);
+      state.cover.stickers = arr; saveState(); renderAll();
+    }));
+
+    document.getElementById('coverLayoutSelect').value = state.cover.layout;
+    document.getElementById('coverSizeSelect').value = state.cover.size;
+    document.getElementById('coverCrestText').value = state.cover.crestText;
+    document.getElementById('coverTitle').value = state.cover.title;
+    document.getElementById('coverSubtitle').value = state.cover.subtitle;
+    document.getElementById('coverStudentName').value = state.cover.studentName;
+    document.getElementById('coverGroupName').value = state.cover.groupName;
+    document.getElementById('coverPrimaryCaption').value = state.cover.primaryCaption || '';
+    document.getElementById('coverSecondaryCaption').value = state.cover.secondaryCaption || '';
+    document.getElementById('primaryZoom').value = state.cover.primaryZoom;
+    document.getElementById('primaryZoomVal').textContent = state.cover.primaryZoom + '%';
+    document.getElementById('primaryPosY').value = state.cover.primaryPosY;
+    document.getElementById('primaryPosYVal').textContent = state.cover.primaryPosY + '%';
+    document.getElementById('primaryAdjustGroup').style.display = state.cover.primaryImg ? 'block' : 'none';
+    document.getElementById('secondaryUploadGroup').style.display = state.cover.layout === 'single' ? 'none' : 'block';
+  }
+
+  function renderCoverPreview() {
+    const sheet = document.getElementById('coverPreviewSheet');
+    sheet.className = 'a4-sheet' + (state.cover.size === 'a5' ? ' a5-mode' : '');
+    sheet.innerHTML = renderCoverHTML(state.cover, true);
+    document.getElementById('coverSizeBadge').textContent =
+      (state.cover.size === 'a5' ? 'A5 封面（148×210 mm）' : 'A4 封面（210×297 mm）') + ' — 點拍立得框即可換照片';
+    sheet.querySelectorAll('[data-cover-click]').forEach(el => el.addEventListener('click', () => {
+      document.getElementById(el.dataset.coverClick === 'primary' ? 'coverPrimaryInput' : 'coverSecondaryInput').click();
+    }));
+  }
+
+  function parseRefStr(str) {
+    const p = str.split(':');
+    if (p[0] === 'sent') return { pageIdx: state.activePageIndex, kind: 'sent', colIdx: Number(p[1]), cardId: p[2] };
+    return { pageIdx: state.activePageIndex, kind: p[0], cardId: p[1] };
+  }
+
+  function renderPagesEditor() {
+    if (state.activePageIndex >= state.pages.length) state.activePageIndex = 0;
+    const page = state.pages[state.activePageIndex];
+    const isStd = page.type === 'cards';
+
+    document.getElementById('cardSizePreset').value = state.settings.cardSize;
+    document.getElementById('cardFontSize').value = state.settings.fontSize;
+    document.getElementById('cardImageFit').value = state.settings.imageFit;
+    document.getElementById('optCutLines').checked = state.settings.cutLines;
+    document.getElementById('optBindingMargin').checked = state.settings.bindingMargin;
+    document.getElementById('optShowSubtitle').checked = state.settings.showSubtitle;
+    document.getElementById('optShowPageHeader').checked = state.settings.showPageHeader;
+    document.getElementById('pageTitleInput').value = page.title;
+    document.getElementById('pageGuideInput').value = page.guide || '';
+    document.getElementById('standardPageBtns').style.display = isStd ? 'flex' : 'none';
+    document.getElementById('pageColorSection').style.display = isStd ? 'block' : 'none';
+
+    const pageDots = document.getElementById('pageColorDots');
+    pageDots.innerHTML = CATEGORY_COLORS.map(c =>
+      `<span class="color-dot ${page.color === c.hex ? 'active' : ''}" style="background:${c.hex};" title="${c.name}" data-hex="${c.hex}"></span>`
+    ).join('');
+    pageDots.querySelectorAll('.color-dot').forEach(dot => dot.addEventListener('click', () => {
+      page.color = dot.dataset.hex;
+      if (page.cards) page.cards.forEach(cd => cd.color = dot.dataset.hex);
+      saveState(); renderPagesEditor();
+    }));
+
+    const pills = document.getElementById('pagePillsContainer');
+    pills.innerHTML = state.pages.map((p, i) => `
+      <button type="button" class="page-pill ${i === state.activePageIndex ? 'active' : ''}" data-pidx="${i}">
+        <span class="dot" style="background:${p.color};"></span>
+        P${i + 1} ${escapeHtml(p.title.replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '').slice(0, 9))}
+      </button>`).join('');
+    pills.querySelectorAll('.page-pill').forEach(btn => btn.addEventListener('click', () => { state.activePageIndex = Number(btn.dataset.pidx); renderPagesEditor(); }));
+
+    const sheets = renderPageSheets(page, state.activePageIndex, true);
+    const wrap = document.getElementById('activePageContainer');
+    wrap.innerHTML = sheets.map(sh => `
+      <div class="sheet-wrapper">
+        <div class="sheet-label">${escapeHtml(sh.label)}</div>
+        <div class="a4-sheet">${sh.html}</div>
+      </div>`).join('');
+
+    // Bind interactions inside rendered sheets
+    wrap.querySelectorAll('[data-edit-ref]').forEach(el => {
+      el.addEventListener('click', e => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'A') return;
+        e.stopPropagation();
+        openCardModal(parseRefStr(el.dataset.editRef));
+      });
+    });
+
+    wrap.querySelectorAll('[data-inline]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const p = inp.dataset.inline.split(':');
+        const ref = p[0] === 'sent'
+          ? { pageIdx: state.activePageIndex, kind: 'sent', colIdx: Number(p[2]), cardId: p[3] }
+          : { pageIdx: state.activePageIndex, kind: p[0], cardId: p[2] };
+        const card = findCardByRef(ref);
+        if (card) { card[p[1]] = inp.value; saveState(); }
+      });
+    });
+
+    wrap.querySelectorAll('[data-card-move]').forEach(btn => btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const [dir, cid] = btn.dataset.cardMove.split(':');
+      const idx = page.cards.findIndex(c => c.id === cid);
+      if (dir === 'left' && idx > 0) [page.cards[idx-1], page.cards[idx]] = [page.cards[idx], page.cards[idx-1]];
+      if (dir === 'right' && idx >= 0 && idx < page.cards.length - 1) [page.cards[idx+1], page.cards[idx]] = [page.cards[idx], page.cards[idx+1]];
+      saveState(); renderPagesEditor();
+    }));
+    wrap.querySelectorAll('[data-card-del]').forEach(btn => btn.addEventListener('click', e => {
+      e.stopPropagation();
+      page.cards = page.cards.filter(c => c.id !== btn.dataset.cardDel);
+      saveState(); renderPagesEditor();
+    }));
+    wrap.querySelectorAll('[data-sent-add]').forEach(btn => btn.addEventListener('click', () => {
+      const col = page.columns[Number(btn.dataset.sentAdd)];
+      if (col) {
+        col.cards.push({ id: uid(), label: '新單詞', emoji: '✨', img: null, color: col.color, url: '' });
+        saveState(); renderPagesEditor();
+        showToast('✨ 已新增單詞！超過 4 列會自動換頁列印');
+      }
+    }));
+    wrap.querySelectorAll('[data-sent-del]').forEach(btn => btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const [colIdx, cid] = btn.dataset.sentDel.split(':');
+      const col = page.columns[Number(colIdx)];
+      if (col) col.cards = col.cards.filter(c => c.id !== cid);
+      saveState(); renderPagesEditor();
+    }));
+  }
+
+  // ===== INTERACTIVE SENTENCE BUILDER (TAB 3) =====
+  function renderInteractiveBuilder() {
+    const sp = getSentencePage();
+    if (!sp) return;
+    const spIndex = state.pages.indexOf(sp);
+
+    // Level tabs
+    document.querySelectorAll('#builderLevelTabs .level-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.lv) === (state.builderLevel || 3));
+    });
+
+    // Live sentence bar
+    const bar = document.getElementById('liveSentenceBar');
+    if (!liveSentenceItems.length) {
+      bar.innerHTML = `<div style="color:#94a3b8; font-size:15px; font-weight:700; width:100%; text-align:center;">👆 點選下方任一張詞卡，就能從「單詞」慢慢組合成「完整句子」！</div>`;
+      document.getElementById('liveBigSentence').textContent = '請點選下方圖卡來組句子…';
+    } else {
+      bar.innerHTML = liveSentenceItems.map((item, idx) => `
+        <div class="live-chip-card" style="border-color:${item.card.color || '#3b5bdb'};">
+          <button class="chip-x" data-rm-live="${idx}" title="移除">✕</button>
+          <div class="live-chip-img">
+            ${item.card.img ? `<img src="${item.card.img}" />` : `<span style="font-size:32px;">${escapeHtml(item.card.emoji || '💬')}</span>`}
+          </div>
+          <div class="live-chip-txt">${escapeHtml(item.card.label)}</div>
+        </div>
+        ${idx < liveSentenceItems.length - 1 ? '<span style="font-size:20px; color:#94a3b8; font-weight:900;">＋</span>' : ''}
+      `).join('');
+      bar.querySelectorAll('[data-rm-live]').forEach(b => b.addEventListener('click', () => {
+        liveSentenceItems.splice(Number(b.dataset.rmLive), 1);
+        renderInteractiveBuilder();
+      }));
+      document.getElementById('liveBigSentence').textContent = liveSentenceItems.map(x => x.card.label).join(' ');
+    }
+
+    // Columns (highlight active columns per level)
+    const lv = state.builderLevel || 3;
+    const grid = document.getElementById('builderColumnsGrid');
+    grid.innerHTML = sp.columns.map((col, colIdx) => {
+      const dimmed = (lv === 1 && colIdx !== 2) || (lv === 2 && colIdx === 3);
+      return `
+        <div class="builder-col" style="${dimmed ? 'opacity:0.5;' : ''}">
+          <div class="builder-col-head" style="background:${col.color};">${escapeHtml(col.title)} (${col.cards.length})</div>
+          <div class="builder-cards-wrap">
+            ${col.cards.map(cd => `
+              <div class="b-card" style="border-color:${cd.color || col.color};" data-add-live="${colIdx}:${cd.id}">
+                ${cd.url ? `<a class="card-link-dot" href="${escapeHtml(cd.url)}" target="_blank" onclick="event.stopPropagation();" title="開啟對應網路資源">🔗</a>` : ''}
+                <button class="b-card-edit-btn" data-edit-bcard="${colIdx}:${cd.id}" title="換照片／編輯這張圖卡">✏️</button>
+                <div class="b-card-img">
+                  ${cd.img ? `<img src="${cd.img}" />` : `<span style="font-size:28px;">${escapeHtml(cd.emoji || '✨')}</span>`}
+                </div>
+                <div class="b-card-lbl">${escapeHtml(cd.label)}</div>
+              </div>`).join('')}
+          </div>
+          <div class="quick-add-row">
+            <input type="text" placeholder="輸入新單詞擴充..." data-qadd-input="${colIdx}" />
+            <button class="btn btn-primary btn-sm" data-qadd-btn="${colIdx}">＋加</button>
+          </div>
+        </div>`;
+    }).join('');
+
+    grid.querySelectorAll('[data-edit-bcard]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const [colIdx, cid] = btn.dataset.editBcard.split(':');
+        openCardModal({ pageIdx: spIndex, kind: 'sent', colIdx: Number(colIdx), cardId: cid });
+      });
+    });
+
+    grid.querySelectorAll('[data-add-live]').forEach(el => {
+      el.addEventListener('click', () => {
+        const [colIdx, cid] = el.dataset.addLive.split(':');
+        const card = sp.columns[Number(colIdx)].cards.find(c => c.id === cid);
+        if (!card) return;
+        if (lv === 1) {
+          liveSentenceItems = [{ colIdx: Number(colIdx), card }];
+        } else {
+          // Replace if same column already selected, or append in order
+          const existingIdx = liveSentenceItems.findIndex(x => x.colIdx === Number(colIdx));
+          if (existingIdx >= 0 && lv <= 3) liveSentenceItems[existingIdx] = { colIdx: Number(colIdx), card };
+          else liveSentenceItems.push({ colIdx: Number(colIdx), card });
+          liveSentenceItems.sort((a, b) => a.colIdx - b.colIdx);
+        }
+        renderInteractiveBuilder();
+      });
+    });
+
+    grid.querySelectorAll('[data-qadd-btn]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const colIdx = Number(btn.dataset.qaddBtn);
+        const inp = grid.querySelector(`[data-qadd-input="${colIdx}"]`);
+        const val = (inp.value || '').trim();
+        if (!val) return;
+        const col = sp.columns[colIdx];
+        const newCard = { id: uid(), label: val, emoji: '✨', img: null, color: col.color, url: '' };
+        col.cards.push(newCard);
+        saveState();
+        renderInteractiveBuilder();
+        showToast(`✅ 已新增「${val}」！立即為它找相符網路圖片嗎？`);
+        openCardModal({ pageIdx: spIndex, kind: 'sent', colIdx, cardId: newCard.id });
+      });
+    });
+  }
+
+  function setPresetSentence(labels) {
+    const sp = getSentencePage();
+    if (!sp) return;
+    state.builderLevel = 3;
+    liveSentenceItems = [];
+    labels.forEach((lbl, colIdx) => {
+      if (!lbl || !sp.columns[colIdx]) return;
+      const found = sp.columns[colIdx].cards.find(c => c.label.includes(lbl));
+      if (found) liveSentenceItems.push({ colIdx, card: found });
+    });
+    renderInteractiveBuilder();
+  }
+
+  // ===== PREVIEW & PRINT =====
+  function renderFullPreview() {
+    const container = document.getElementById('previewAllSheets');
+    const incCover = document.getElementById('printIncludeCover').checked;
+    const incPages = document.getElementById('printIncludePages').checked;
+    let html = '';
+    if (incCover) {
+      html += `<div class="sheet-wrapper"><div class="sheet-label">封面（${state.cover.size.toUpperCase()}）</div><div class="a4-sheet ${state.cover.size === 'a5' ? 'a5-mode' : ''}">${renderCoverHTML(state.cover, false)}</div></div>`;
+    }
+    if (incPages) {
+      state.pages.forEach((p, idx) => {
+        renderPageSheets(p, idx, false).forEach(sh => {
+          html += `<div class="sheet-wrapper"><div class="sheet-label">${escapeHtml(sh.label)}</div><div class="a4-sheet">${sh.html}</div></div>`;
+        });
+      });
+    }
+    container.innerHTML = html || '<p style="color:#64748b;">請至少勾選封面或內頁。</p>';
+  }
+
+  function triggerPrint() {
+    const printRoot = document.getElementById('printRoot');
+    const incCover = document.getElementById('printIncludeCover').checked;
+    const incPages = document.getElementById('printIncludePages').checked;
+    let html = '';
+    if (incCover) html += `<div class="a4-sheet ${state.cover.size === 'a5' ? 'a5-mode' : ''}">${renderCoverHTML(state.cover, false)}</div>`;
+    if (incPages) {
+      state.pages.forEach((p, idx) => {
+        renderPageSheets(p, idx, false).forEach(sh => { html += `<div class="a4-sheet">${sh.html}</div>`; });
+      });
+    }
+    if (!html) { showToast('請至少勾選封面或內頁'); return; }
+    printRoot.innerHTML = html;
+    setTimeout(() => window.print(), 80);
+  }
+
+  // ===== MODAL + LIVE PREVIEW + ARASAAC + UNIVERSAL PASTE & DROP =====
+  function updateModalPreview() {
+    if (!editingTarget) return;
+    const card = findCardByRef(editingTarget);
+    if (!card) return;
+    const thumb = document.getElementById('modalPreviewThumb');
+    const status = document.getElementById('modalPreviewStatus');
+    thumb.style.borderColor = editingTarget.tempColor || card.color || '#3b5bdb';
+    if (card.img) {
+      thumb.innerHTML = `<img src="${card.img}" alt="預覽圖" />`;
+      status.innerHTML = '<span style="color:#2f9e44;">✅ 已成功套用照片！（按下方「儲存變更」即可完成）</span>';
+    } else {
+      thumb.innerHTML = `<span>${escapeHtml(document.getElementById('modalCardEmoji').value || card.emoji || '✨')}</span>`;
+      status.textContent = '目前尚未設定照片（顯示符號）';
+    }
+  }
+
+  function openCardModal(ref) {
+    const card = findCardByRef(ref);
+    if (!card) return;
+    editingTarget = { ...ref, tempColor: card.color || '#3b5bdb' };
+    document.getElementById('modalCardLabel').value = card.label || '';
+    document.getElementById('modalCardSub').value = card.sub || '';
+    document.getElementById('modalCardEmoji').value = card.emoji || '';
+    document.getElementById('modalResourceUrl').value = card.url || '';
+    document.getElementById('modalImageUrlInput').value = '';
+    const kw = cleanKeyword(card.label || '');
+    document.getElementById('webSearchKeyword').value = kw;
+    document.getElementById('arasaacResults').innerHTML = '';
+    document.getElementById('arasaacStatus').textContent = `已自動帶入關鍵字「${kw}」，點「🔍 搜特教圖庫」或下方按鈕即可找相符圖片！`;
+    renderModalColorDots();
+    updateModalPreview();
+    document.getElementById('cardModal').classList.add('open');
+  }
+
+  function renderModalColorDots() {
+    const wrap = document.getElementById('modalCardColorDots');
+    wrap.innerHTML = CATEGORY_COLORS.map(c =>
+      `<span class="color-dot ${editingTarget.tempColor === c.hex ? 'active' : ''}" style="background:${c.hex};" title="${c.name}" data-hex="${c.hex}"></span>`
+    ).join('');
+    wrap.querySelectorAll('.color-dot').forEach(d => d.addEventListener('click', () => {
+      editingTarget.tempColor = d.dataset.hex;
+      renderModalColorDots();
+      updateModalPreview();
+    }));
+  }
+
+  function closeCardModal() { document.getElementById('cardModal').classList.remove('open'); editingTarget = null; }
+
+  async function searchArasaacPictograms() {
+    const kw = document.getElementById('webSearchKeyword').value.trim();
+    if (!kw) return;
+    const statusEl = document.getElementById('arasaacStatus');
+    const resEl = document.getElementById('arasaacResults');
+    statusEl.textContent = `⏳ 正在 ARASAAC 國際特教溝通圖庫搜尋「${kw}」...`;
+    resEl.innerHTML = '';
+
+    const enHints = mapToEnglishHints(kw);
+    const queries = [
+      { lang: 'zh', term: kw },
+      ...enHints.map(en => ({ lang: 'en', term: en }))
+    ];
+
+    const seenIds = new Set();
+    const collected = [];
+
+    for (const q of queries) {
+      try {
+        const resp = await fetch(`https://api.arasaac.org/v1/pictograms/${q.lang}/search/${encodeURIComponent(q.term)}`);
+        if (resp.ok) {
+          const data = await resp.json();
+          if (Array.isArray(data)) {
+            for (const item of data) {
+              if (item._id && !seenIds.has(item._id)) {
+                seenIds.add(item._id);
+                collected.push(item._id);
+                if (collected.length >= 15) break;
+              }
+            }
+          }
+        }
+      } catch (e) {}
+      if (collected.length >= 15) break;
+    }
+
+    if (!collected.length) {
+      statusEl.textContent = `找不到「${kw}」的特教簡圖，請點「🖼️ Google 找實拍照」→ 右鍵「複製圖片」或「複製圖片位址」→ 回來按 Ctrl+V，或直接把照片拖進來！`;
+      return;
+    }
+
+    statusEl.textContent = `✅ 找到 ${collected.length} 張相符的特教溝通圖示！點任一張直接套用到卡片：`;
+    resEl.innerHTML = collected.map(id => {
+      const url = `https://static.arasaac.org/pictograms/${id}/${id}_500.png`;
+      return `<div class="arasaac-item" data-pick-arasaac="${url}" title="點一下套用這張圖示"><img src="${url}" loading="lazy" /></div>`;
+    }).join('');
+
+    resEl.querySelectorAll('[data-pick-arasaac]').forEach(el => {
+      el.addEventListener('click', () => applyImageUrlToEditingCard(el.dataset.pickArasaac));
+    });
+  }
+
+  async function applyImageFileToEditingCard(file, sourceMsg = '✅ 已套用照片到圖卡！') {
+    if (!editingTarget || !file) return false;
+    const card = findCardByRef(editingTarget);
+    if (!card) return false;
+    card.img = await readAndCompressImage(file, 700);
+    saveState();
+    updateModalPreview();
+    renderAll();
+    showToast(sourceMsg);
+    return true;
+  }
+
+  async function applyImageUrlToEditingCard(rawUrl, sourceMsg = '✅ 已套用網路圖片！') {
+    if (!editingTarget || !rawUrl) return false;
+    const url = rawUrl.trim().replace(/&amp;/g, '&');
+    const card = findCardByRef(editingTarget);
+    if (!card) return false;
+    if (url.startsWith('data:image/')) {
+      card.img = url;
+    } else {
+      try {
+        const r = await fetch(url);
+        if (!r.ok) throw new Error('fetch failed');
+        const blob = await r.blob();
+        if (!blob.type.startsWith('image/')) throw new Error('not image');
+        card.img = await readAndCompressImage(new File([blob], 'web.png', { type: blob.type }), 700);
+      } catch (e) {
+        // Fallback to direct URL if remote server blocks CORS blob read
+        card.img = url;
+      }
+    }
+    saveState();
+    updateModalPreview();
+    renderAll();
+    showToast(sourceMsg);
+    return true;
+  }
+
+  function extractImgSrcFromHtml(html) {
+    if (!html) return null;
+    const m = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+    return m ? m[1].replace(/&amp;/g, '&') : null;
+  }
+
+  function looksLikeImageUrl(txt) {
+    if (!txt) return false;
+    const t = txt.trim();
+    if (t.startsWith('data:image/')) return true;
+    if (/^https?:\/\/\S+/i.test(t)) {
+      if (/\.(png|jpe?g|gif|webp|bmp|svg|avif)(\?|$)/i.test(t)) return true;
+      if (/gstatic\.com\/images|googleusercontent\.com|arasaac\.org|imgur\.com|unsplash\.com|pixabay\.com|twimg\.com/i.test(t)) return true;
+    }
+    return false;
+  }
+
+  async function handleDataTransferForModal(dt, isPasteEvent, eventObj) {
+    if (!editingTarget || !dt) return false;
+    const activeId = document.activeElement && document.activeElement.id;
+
+    // 1. Direct binary files (e.g. Right-click -> Copy Image / Drag from Desktop)
+    if (dt.files && dt.files.length > 0) {
+      for (const f of Array.from(dt.files)) {
+        if (f.type && f.type.startsWith('image/')) {
+          if (eventObj) eventObj.preventDefault();
+          return await applyImageFileToEditingCard(f, isPasteEvent ? '📋 已貼上圖片到圖卡！' : '🖼️ 已拖曳套用照片！');
+        }
+      }
+    }
+
+    // 2. DataTransferItems with image/*
+    if (dt.items && dt.items.length > 0) {
+      for (const item of Array.from(dt.items)) {
+        if (item.type && item.type.startsWith('image/')) {
+          const f = item.getAsFile();
+          if (f) {
+            if (eventObj) eventObj.preventDefault();
+            return await applyImageFileToEditingCard(f, isPasteEvent ? '📋 已貼上圖片到圖卡！' : '🖼️ 已拖曳套用照片！');
+          }
+        }
+      }
+    }
+
+    // 3. HTML snippet containing <img src="..."> (Google Images Chrome copy/drag!)
+    const htmlData = dt.getData && dt.getData('text/html');
+    const htmlImgSrc = extractImgSrcFromHtml(htmlData);
+    if (htmlImgSrc) {
+      if (eventObj) eventObj.preventDefault();
+      return await applyImageUrlToEditingCard(htmlImgSrc, isPasteEvent ? '📋 已從剪貼簿貼上網路圖片！' : '🖼️ 已拖曳套用網路圖片！');
+    }
+
+    // 4. Plain text / URI list (e.g. Copy Image Address -> data:image/... or https://...)
+    const uriData = (dt.getData && (dt.getData('text/uri-list') || dt.getData('text/plain'))) || '';
+    const firstLine = uriData.split(/\r?\n/).find(line => line && !line.startsWith('#')) || '';
+    if (activeId !== 'modalResourceUrl' && looksLikeImageUrl(firstLine)) {
+      if (eventObj) eventObj.preventDefault();
+      return await applyImageUrlToEditingCard(firstLine, isPasteEvent ? '📋 已自動辨識圖片網址並套用！' : '🖼️ 已拖曳套用圖片網址！');
+    }
+
+    return false;
+  }
+
+  // Universal Ctrl+V paste anywhere while card modal is open
+  document.addEventListener('paste', async (e) => {
+    if (!editingTarget || !document.getElementById('cardModal').classList.contains('open')) return;
+    await handleDataTransferForModal(e.clipboardData, true, e);
+  });
+
+  // Drag & Drop directly onto the modal (works from Google Images tab OR computer folders!)
+  const modalBoxEl = document.querySelector('#cardModal .modal');
+  const pasteZoneEl = document.getElementById('modalPasteZone');
+  ['dragenter', 'dragover'].forEach(ev => {
+    modalBoxEl.addEventListener(ev, (e) => {
+      e.preventDefault();
+      pasteZoneEl.classList.add('dragover');
+    });
+  });
+  ['dragleave', 'drop'].forEach(ev => {
+    modalBoxEl.addEventListener(ev, () => pasteZoneEl.classList.remove('dragover'));
+  });
+  modalBoxEl.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    if (!editingTarget) return;
+    const ok = await handleDataTransferForModal(e.dataTransfer, false, e);
+    if (!ok) showToast('⚠️ 這不是圖片檔，請拖曳圖片或改用「右鍵複製圖片 → Ctrl+V」');
+  });
+
+  // One-click Clipboard Paste Button
+  document.getElementById('btnClipboardPaste').addEventListener('click', async () => {
+    if (!editingTarget) return;
+    if (navigator.clipboard && navigator.clipboard.read) {
+      try {
+        const clipItems = await navigator.clipboard.read();
+        for (const ci of clipItems) {
+          const imgType = ci.types.find(t => t.startsWith('image/'));
+          if (imgType) {
+            const blob = await ci.getType(imgType);
+            await applyImageFileToEditingCard(new File([blob], 'paste.png', { type: imgType }), '📋 已一鍵貼上剪貼簿圖片！');
+            return;
+          }
+          if (ci.types.includes('text/html')) {
+            const htmlBlob = await ci.getType('text/html');
+            const src = extractImgSrcFromHtml(await htmlBlob.text());
+            if (src) { await applyImageUrlToEditingCard(src, '📋 已一鍵貼上網路圖片！'); return; }
+          }
+          if (ci.types.includes('text/plain')) {
+            const txtBlob = await ci.getType('text/plain');
+            const txt = (await txtBlob.text()).trim();
+            if (looksLikeImageUrl(txt)) { await applyImageUrlToEditingCard(txt, '📋 已貼上圖片網址並套用！'); return; }
+          }
+        }
+        showToast('⚠️ 剪貼簿裡目前沒有圖片喔！請先在 Google 圖片上按右鍵「複製圖片」');
+        return;
+      } catch (err) {
+        // Fallback when file:// restricts navigator.clipboard.read
+      }
+    }
+    pasteZoneEl.focus();
+    showToast('👉 請直接按鍵盤上的 Ctrl + V 貼上圖片！');
+  });
+
+  function renderAll() {
+    renderCoverControls();
+    renderCoverPreview();
+    renderPagesEditor();
+    if (state.activeTab === 'builder') renderInteractiveBuilder();
+    if (state.activeTab === 'preview') renderFullPreview();
+  }
+
+  // ===== EVENT BINDINGS =====
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      state.activeTab = tab.dataset.tab;
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t === tab));
+      document.getElementById('tab-cover').style.display = state.activeTab === 'cover' ? 'grid' : 'none';
+      document.getElementById('tab-pages').style.display = state.activeTab === 'pages' ? 'grid' : 'none';
+      document.getElementById('tab-builder').style.display = state.activeTab === 'builder' ? 'grid' : 'none';
+      document.getElementById('tab-preview').style.display = state.activeTab === 'preview' ? 'grid' : 'none';
+      if (state.activeTab === 'builder') renderInteractiveBuilder();
+      if (state.activeTab === 'preview') renderFullPreview();
+      if (state.activeTab === 'pages') renderPagesEditor();
+    });
+  });
+
+  [
+    ['coverLayoutSelect', 'layout', 'change'], ['coverSizeSelect', 'size', 'change'],
+    ['coverCrestText', 'crestText', 'input'], ['coverTitle', 'title', 'input'],
+    ['coverSubtitle', 'subtitle', 'input'], ['coverStudentName', 'studentName', 'input'],
+    ['coverGroupName', 'groupName', 'input'], ['coverPrimaryCaption', 'primaryCaption', 'input'],
+    ['coverSecondaryCaption', 'secondaryCaption', 'input']
+  ].forEach(([id, key, evt]) => {
+    document.getElementById(id).addEventListener(evt, e => { state.cover[key] = e.target.value; saveState(); renderCoverControls(); renderCoverPreview(); });
+  });
+
+  document.getElementById('primaryZoom').addEventListener('input', e => { state.cover.primaryZoom = Number(e.target.value); document.getElementById('primaryZoomVal').textContent = state.cover.primaryZoom + '%'; saveState(); renderCoverPreview(); });
+  document.getElementById('primaryPosY').addEventListener('input', e => { state.cover.primaryPosY = Number(e.target.value); document.getElementById('primaryPosYVal').textContent = state.cover.primaryPosY + '%'; saveState(); renderCoverPreview(); });
+
+  document.getElementById('uploadPrimaryBox').addEventListener('click', () => document.getElementById('coverPrimaryInput').click());
+  document.getElementById('uploadSecondaryBox').addEventListener('click', () => document.getElementById('coverSecondaryInput').click());
+  document.getElementById('coverPrimaryInput').addEventListener('change', async e => {
+    if (!e.target.files[0]) return;
+    state.cover.primaryImg = await readAndCompressImage(e.target.files[0], 1100);
+    saveState(); renderCoverControls(); renderCoverPreview(); showToast('✨ 已更新芙莉蓮封面圖！'); e.target.value = '';
+  });
+  document.getElementById('coverSecondaryInput').addEventListener('change', async e => {
+    if (!e.target.files[0]) return;
+    state.cover.secondaryImg = await readAndCompressImage(e.target.files[0], 900);
+    saveState(); renderCoverControls(); renderCoverPreview(); showToast('🎵 已更新 SCHOOL 封面照！'); e.target.value = '';
+  });
+  document.getElementById('btnClearPrimary').addEventListener('click', () => { state.cover.primaryImg = null; saveState(); renderCoverControls(); renderCoverPreview(); });
+  document.getElementById('btnClearSecondary').addEventListener('click', () => { state.cover.secondaryImg = null; saveState(); renderCoverControls(); renderCoverPreview(); });
+
+  ['cardSizePreset', 'cardFontSize', 'cardImageFit'].forEach((id, i) => {
+    const keys = ['cardSize', 'fontSize', 'imageFit'];
+    document.getElementById(id).addEventListener('change', e => { state.settings[keys[i]] = e.target.value; saveState(); renderPagesEditor(); });
+  });
+  [['optCutLines', 'cutLines'], ['optBindingMargin', 'bindingMargin'], ['optShowSubtitle', 'showSubtitle'], ['optShowPageHeader', 'showPageHeader']].forEach(([id, key]) => {
+    document.getElementById(id).addEventListener('change', e => { state.settings[key] = e.target.checked; saveState(); renderPagesEditor(); });
+  });
+
+  document.getElementById('pageTitleInput').addEventListener('input', e => { state.pages[state.activePageIndex].title = e.target.value; saveState(); renderPagesEditor(); });
+  document.getElementById('pageGuideInput').addEventListener('input', e => { state.pages[state.activePageIndex].guide = e.target.value; saveState(); renderPagesEditor(); });
+
+  document.getElementById('btnAddPage').addEventListener('click', () => {
+    const col = CATEGORY_COLORS[state.pages.length % CATEGORY_COLORS.length].hex;
+    state.pages.push({
+      id: uid(), type: 'cards', title: '📚 新增詞庫頁', guide: '', color: col,
+      cards: Array.from({ length: 6 }, (_, i) => ({ id: uid(), label: '新詞彙 ' + (i + 1), sub: '', emoji: '📷', img: null, color: col, url: '' }))
+    });
+    state.activePageIndex = state.pages.length - 1;
+    saveState(); renderPagesEditor(); showToast('📑 已新增一頁 6 格詞庫頁！');
+  });
+  document.getElementById('btnDeletePage').addEventListener('click', () => {
+    if (state.pages.length <= 1) { showToast('至少要保留一頁喔！'); return; }
+    if (!confirm('確定要刪除這一頁嗎？')) return;
+    state.pages.splice(state.activePageIndex, 1);
+    state.activePageIndex = Math.max(0, state.activePageIndex - 1);
+    saveState(); renderPagesEditor();
+  });
+  document.getElementById('btnAddCard').addEventListener('click', () => {
+    const p = state.pages[state.activePageIndex];
+    if (p.type !== 'cards') return;
+    p.cards.push({ id: uid(), label: '新詞彙', sub: '', emoji: '🖼️', img: null, color: p.color, url: '' });
+    saveState(); renderPagesEditor();
+  });
+  document.getElementById('btnBatchUpload').addEventListener('click', () => document.getElementById('batchPhotoInput').click());
+  document.getElementById('batchPhotoInput').addEventListener('change', async e => {
+    const files = Array.from(e.target.files || []);
+    const p = state.pages[state.activePageIndex];
+    if (!files.length || p.type !== 'cards') return;
+    for (const f of files) {
+      const url = await readAndCompressImage(f, 700);
+      const empty = p.cards.find(c => !c.img);
+      if (empty) empty.img = url;
+      else p.cards.push({ id: uid(), label: f.name.replace(/\.[^.]+$/, '').slice(0, 12), sub: '', emoji: '🖼️', img: url, color: p.color, url: '' });
+    }
+    saveState(); renderPagesEditor(); showToast(`📷 已批次匯入 ${files.length} 張照片！`); e.target.value = '';
+  });
+
+  document.getElementById('singleCardPhotoInput').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    if (!f || !pendingUploadTarget) return;
+    const card = findCardByRef(pendingUploadTarget);
+    if (card) { card.img = await readAndCompressImage(f, 700); saveState(); updateModalPreview(); renderAll(); showToast('📷 已套用學生選的照片！'); }
+    pendingUploadTarget = null; e.target.value = '';
+  });
+
+  // Builder controls
+  document.querySelectorAll('#builderLevelTabs .level-btn').forEach(btn => {
+    btn.addEventListener('click', () => { state.builderLevel = Number(btn.dataset.lv); saveState(); renderInteractiveBuilder(); });
+  });
+  document.getElementById('btnPresetEx1').addEventListener('click', () => setPresetSentence(['我可以', '一起看', '豆腐媽媽', '嗎']));
+  document.getElementById('btnPresetEx2').addEventListener('click', () => setPresetSentence(['我喜歡', '坐', '特斯拉', '']));
+  document.getElementById('btnPresetEx3').addEventListener('click', () => setPresetSentence(['我想', '去', '北部', '']));
+  document.getElementById('btnPresetEx4').addEventListener('click', () => setPresetSentence(['我不喜歡', '看到', '蟑螂', '']));
+  document.getElementById('btnClearSentence').addEventListener('click', () => { liveSentenceItems = []; renderInteractiveBuilder(); });
+
+  document.getElementById('btnSpeakSentence').addEventListener('click', () => {
+    const txt = liveSentenceItems.map(x => x.card.label).join('');
+    if (!txt) { showToast('請先點選圖卡組出句子喔！'); return; }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'zh-TW'; u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+      showToast('🔊 正在唸出：' + txt);
+    } else {
+      showToast('此瀏覽器不支援語音朗讀');
+    }
+  });
+  document.getElementById('btnSearchSentenceWeb').addEventListener('click', () => {
+    if (!liveSentenceItems.length) { showToast('請先點選詞卡'); return; }
+    // Prefer linked resource URL if any selected card has one, otherwise search matching images
+    const withUrl = [...liveSentenceItems].reverse().find(x => x.card.url);
+    if (withUrl) { window.open(withUrl.card.url, '_blank'); return; }
+    const q = liveSentenceItems.map(x => cleanKeyword(x.card.label)).filter(Boolean).join(' ');
+    window.open('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q), '_blank');
+  });
+
+  // Modal controls
+  document.getElementById('modalTopClose').addEventListener('click', closeCardModal);
+  document.getElementById('modalCancelBtn').addEventListener('click', closeCardModal);
+  document.getElementById('modalSaveBtn').addEventListener('click', () => {
+    if (!editingTarget) return;
+    const card = findCardByRef(editingTarget);
+    if (card) {
+      card.label = document.getElementById('modalCardLabel').value;
+      card.sub = document.getElementById('modalCardSub').value;
+      card.emoji = document.getElementById('modalCardEmoji').value;
+      card.url = document.getElementById('modalResourceUrl').value.trim();
+      card.color = editingTarget.tempColor;
+      saveState(); renderAll();
+    }
+    closeCardModal();
+  });
+  document.getElementById('modalPickPhotoBtn').addEventListener('click', () => {
+    if (!editingTarget) return;
+    pendingUploadTarget = { ...editingTarget };
+    document.getElementById('singleCardPhotoInput').click();
+  });
+  document.getElementById('modalRemovePhotoBtn').addEventListener('click', () => {
+    if (!editingTarget) return;
+    const card = findCardByRef(editingTarget);
+    if (card) { card.img = null; saveState(); updateModalPreview(); renderAll(); showToast('已移除照片'); }
+  });
+  document.getElementById('modalCardEmoji').addEventListener('input', updateModalPreview);
+  document.getElementById('btnSearchArasaac').addEventListener('click', searchArasaacPictograms);
+  document.getElementById('webSearchKeyword').addEventListener('keydown', e => { if (e.key === 'Enter') searchArasaacPictograms(); });
+  document.getElementById('btnOpenGoogleImg').addEventListener('click', () => {
+    const q = document.getElementById('webSearchKeyword').value.trim() || document.getElementById('modalCardLabel').value;
+    window.open('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q), '_blank');
+  });
+  document.getElementById('btnOpenGoogleClipart').addEventListener('click', () => {
+    const q = (document.getElementById('webSearchKeyword').value.trim() || document.getElementById('modalCardLabel').value) + ' 簡筆畫 插圖';
+    window.open('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q), '_blank');
+  });
+  document.getElementById('btnOpenYouTube').addEventListener('click', () => {
+    const q = document.getElementById('webSearchKeyword').value.trim() || document.getElementById('modalCardLabel').value;
+    window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(q), '_blank');
+  });
+  document.getElementById('btnOpenArasaacSite').addEventListener('click', () => {
+    const q = document.getElementById('webSearchKeyword').value.trim();
+    window.open('https://arasaac.org/pictograms/search/' + encodeURIComponent(q), '_blank');
+  });
+  document.getElementById('btnApplyImgUrl').addEventListener('click', () => {
+    const url = document.getElementById('modalImageUrlInput').value.trim();
+    if (!url) return;
+    applyImageUrlToEditingCard(url);
+  });
+  document.getElementById('btnTestResourceUrl').addEventListener('click', () => {
+    const u = document.getElementById('modalResourceUrl').value.trim();
+    if (u) window.open(u, '_blank'); else showToast('請先貼上網址');
+  });
+
+  // Preview, Print, Export/Import, Reset
+  document.getElementById('printIncludeCover').addEventListener('change', renderFullPreview);
+  document.getElementById('printIncludePages').addEventListener('change', renderFullPreview);
+  document.getElementById('btnQuickPrint').addEventListener('click', triggerPrint);
+  document.getElementById('btnPrintFromPreview').addEventListener('click', triggerPrint);
+
+  document.getElementById('btnExportJson').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = (state.cover.title || '我的溝通本') + '.json'; a.click();
+    URL.revokeObjectURL(url); showToast('💾 已下載專案檔！');
+  });
+  document.getElementById('btnImportJson').addEventListener('click', () => document.getElementById('jsonFileInput').click());
+  document.getElementById('jsonFileInput').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (parsed && parsed.cover && Array.isArray(parsed.pages)) { state = parsed; saveState(); renderAll(); showToast('📂 讀取成功！'); }
+      } catch (err) { showToast('❌ 無法讀取檔案'); }
+    };
+    r.readAsText(f); e.target.value = '';
+  });
+  document.getElementById('btnResetAll').addEventListener('click', () => {
+    if (!confirm('確定要恢復為預設 10 頁完整範本嗎？')) return;
+    state = getDefaultState(); saveState(); renderAll(); showToast('已恢復為 10 頁完整範本');
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
