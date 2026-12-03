@@ -460,6 +460,7 @@
   </nav>
 
   <div class="topbar-actions">
+    <button class="btn btn-ghost" id="btnSyncOnline" title="從線上同步老師最新發佈的圖示與詞庫">🔄 同步最新版</button>
     <button class="btn btn-ghost" id="btnExportJson">💾 存檔</button>
     <button class="btn btn-ghost" id="btnImportJson">📂 讀取</button>
     <input type="file" id="jsonFileInput" accept=".json" style="display:none" />
@@ -1973,19 +1974,22 @@
     if (state.activeTab === 'preview') renderFullPreview();
   }
 
+  function switchTab(tabName) {
+    const valid = ['cover', 'pages', 'builder', 'preview'];
+    state.activeTab = valid.includes(tabName) ? tabName : 'cover';
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === state.activeTab));
+    document.getElementById('tab-cover').style.display = state.activeTab === 'cover' ? 'grid' : 'none';
+    document.getElementById('tab-pages').style.display = state.activeTab === 'pages' ? 'grid' : 'none';
+    document.getElementById('tab-builder').style.display = state.activeTab === 'builder' ? 'grid' : 'none';
+    document.getElementById('tab-preview').style.display = state.activeTab === 'preview' ? 'grid' : 'none';
+    if (state.activeTab === 'builder') renderInteractiveBuilder();
+    if (state.activeTab === 'preview') renderFullPreview();
+    if (state.activeTab === 'pages') renderPagesEditor();
+  }
+
   // ===== EVENT BINDINGS =====
   document.querySelectorAll('.nav-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      state.activeTab = tab.dataset.tab;
-      document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t === tab));
-      document.getElementById('tab-cover').style.display = state.activeTab === 'cover' ? 'grid' : 'none';
-      document.getElementById('tab-pages').style.display = state.activeTab === 'pages' ? 'grid' : 'none';
-      document.getElementById('tab-builder').style.display = state.activeTab === 'builder' ? 'grid' : 'none';
-      document.getElementById('tab-preview').style.display = state.activeTab === 'preview' ? 'grid' : 'none';
-      if (state.activeTab === 'builder') renderInteractiveBuilder();
-      if (state.activeTab === 'preview') renderFullPreview();
-      if (state.activeTab === 'pages') renderPagesEditor();
-    });
+    tab.addEventListener('click', () => switchTab(tab.dataset.tab));
   });
 
   [
@@ -2188,7 +2192,13 @@
     r.onload = ev => {
       try {
         const parsed = JSON.parse(ev.target.result);
-        if (parsed && parsed.cover && Array.isArray(parsed.pages)) { state = parsed; saveState(); renderAll(); showToast('📂 讀取成功！'); }
+        if (parsed && parsed.cover && Array.isArray(parsed.pages)) {
+          state = parsed;
+          saveState();
+          renderAll();
+          switchTab(state.activeTab || 'builder');
+          showToast('📂 讀取成功！');
+        }
       } catch (err) { showToast('❌ 無法讀取檔案'); }
     };
     r.readAsText(f); e.target.value = '';
@@ -2198,7 +2208,44 @@
     state = getDefaultState(); saveState(); renderAll(); showToast('已恢復為 10 頁完整範本');
   });
 
+  async function syncFromServerData(force = false) {
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+      if (force) showToast('ℹ️ 本機檔案模式請改用「📂 讀取」載入 .json 檔');
+      return;
+    }
+    try {
+      const resp = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!resp.ok) {
+        if (force) showToast('⚠️ 找不到線上資料檔，請稍後再試');
+        return;
+      }
+      const remote = await resp.json();
+      if (!remote || !remote.cover || !Array.isArray(remote.pages)) return;
+      const needUpdate = force || !state._dataVersion || (remote._dataVersion && state._dataVersion !== remote._dataVersion);
+      if (needUpdate) {
+        state = remote;
+        liveSentenceItems = [];
+        saveState();
+        renderAll();
+        switchTab(state.activeTab || 'builder');
+        showToast('🔄 已同步最新溝通本圖示與詞庫！');
+      } else if (force) {
+        showToast('✅ 目前已經是最新版本囉！');
+      }
+    } catch (e) {
+      if (force) showToast('⚠️ 無法連線同步，請確認網路狀態');
+    }
+  }
+
+  document.getElementById('btnSyncOnline').addEventListener('click', () => {
+    if (confirm('要重新載入線上最新版的圖示與詞庫嗎？（會覆蓋此裝置尚未存檔的修改）')) {
+      syncFromServerData(true);
+    }
+  });
+
   renderAll();
+  switchTab(state.activeTab || 'cover');
+  syncFromServerData(false);
 })();
 </script>
 </body>
