@@ -76,6 +76,11 @@
   .btn-gold:hover { filter: brightness(1.06); }
   .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.25); }
   .btn-ghost:hover { background: rgba(255,255,255,0.24); }
+  .btn-sync-save { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; border: none; font-weight: 700; box-shadow: 0 2px 8px rgba(22,163,74,0.35); }
+  .btn-sync-save:hover { filter: brightness(1.07); }
+  .btn-sync-save.has-unsaved { background: linear-gradient(135deg, #f97316, #ea580c); box-shadow: 0 2px 10px rgba(234,88,12,0.45); animation: pulseSave 1.8s infinite; }
+  .btn-sync-save:disabled { opacity: 0.72; cursor: wait; animation: none; }
+  @keyframes pulseSave { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
   .btn-danger { color: var(--danger); border-color: #ffc9c9; background: #fff5f5; }
   .btn-danger:hover { background: #ffe3e3; }
   .btn-sm { padding: 5px 9px; font-size: 12px; }
@@ -460,10 +465,11 @@
   </nav>
 
   <div class="topbar-actions">
-    <button class="btn btn-ghost" id="btnPublishCloud" title="老師專用：一鍵把電腦改好的圖示發布到雲端，學生平板自動同步">☁️ 發布給學生</button>
-    <button class="btn btn-ghost" id="btnSyncOnline" title="從線上同步老師最新發佈的圖示與詞庫">🔄 同步最新版</button>
-    <button class="btn btn-ghost" id="btnExportJson">💾 存檔</button>
-    <button class="btn btn-ghost" id="btnImportJson">📂 讀取</button>
+    <button class="btn btn-sync-save" id="btnSaveAndSync" title="一鍵存檔並自動同步更新到學生平板（改完直接按這顆就好！）">💾 存檔並同步</button>
+    <button class="btn btn-ghost" id="btnSyncOnline" title="從雲端下載之前已發布的版本（會覆蓋目前畫面）">📥 載入雲端版</button>
+    <button class="btn btn-ghost" id="btnPublishCloud" title="設定、查看或更換 GitHub 同步金鑰">🔑 金鑰</button>
+    <button class="btn btn-ghost" id="btnExportJson" title="另外下載一份 .json 備份檔到電腦">⬇️ 備份檔</button>
+    <button class="btn btn-ghost" id="btnImportJson" title="從電腦讀取之前備份的 .json 檔">📂 讀取</button>
     <input type="file" id="jsonFileInput" accept=".json" style="display:none" />
     <button class="btn btn-gold" id="btnQuickPrint">🖨️ 列印 / 存 PDF</button>
   </div>
@@ -764,21 +770,25 @@
   </div>
 </div>
 
-<!-- ===== CLOUD PUBLISH MODAL (老師一鍵發布同步) ===== -->
+<!-- ===== CLOUD PUBLISH MODAL (老師一鍵存檔並同步金鑰設定) ===== -->
 <div class="modal-backdrop" id="publishModal">
-  <div class="modal" style="width:480px;">
+  <div class="modal" style="width:500px;">
     <h3>
-      <span>☁️ 老師一鍵發布同步給學生</span>
+      <span>🔑 GitHub 同步金鑰設定（只需設定一次）</span>
       <button class="btn btn-sm" id="pubModalClose">✕</button>
     </h3>
     <p style="font-size:12.5px; color:#475569; margin:0 0 10px; line-height:1.6;">
-      設定一次您的 <b>GitHub 授權金鑰 (Token)</b>（只會存在您這台老師電腦裡，不會外流），以後電腦改完圖示按一顆按鈕，學生平板就能在 <b>10 秒內同步最新圖示</b>，不用再手動下載 .json 傳檔案！
+      只要在這裡貼上一次您的 <b>GitHub 授權金鑰 (Token)</b>，以後每次改完圖案或文字，直接按右上角綠色的 <b>「💾 存檔並同步」</b> 就會自動存檔並同步給學生平板，不用再開這個視窗！
     </p>
     <div class="field">
-      <label>GitHub 授權金鑰（首次設定一次即可自動記住）</label>
-      <input type="password" id="pubGhTokenInput" placeholder="貼上 github_pat_... 或 ghp_..." />
-      <div style="font-size:11px; color:#64748b; margin-top:4px;">
-        👉 還沒申請？<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" style="color:#3b5bdb;">點這裡前往 GitHub 建立 Token</a>（選 Repository <b>communication-book</b> → Permissions 勾選 <b>Contents: Read and write</b>）
+      <label>GitHub 授權金鑰（github_pat_ 開頭，首次設定一次即可自動記住）</label>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <input type="password" id="pubGhTokenInput" placeholder="貼上 github_pat_... 或 ghp_..." style="flex:1;" />
+        <button type="button" class="btn btn-sm" id="pubToggleTokenBtn" title="顯示或隱藏金鑰內容">👁️ 顯示</button>
+      </div>
+      <div style="font-size:11px; color:#64748b; margin-top:5px; line-height:1.5;">
+        👉 還沒申請？<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" style="color:#3b5bdb;">點這裡前往 GitHub 建立 Token</a>（選 Repository <b>communication-book</b> → Add permissions 勾選 <b>Contents: Read and write</b>）<br/>
+        ⚠️ 注意：請貼 <b>GitHub</b> 金鑰，不要貼成 Google AI Studio（AIza 開頭）的金鑰喔！
       </div>
     </div>
     <div id="pubStatusBox" style="font-size:12.5px; font-weight:700; color:#1e3a8a; min-height:20px; margin:8px 0;"></div>
@@ -786,7 +796,7 @@
       <button class="btn btn-danger btn-sm" id="pubClearTokenBtn">清除本機金鑰</button>
       <div style="display:flex; gap:8px;">
         <button class="btn" id="pubCancelBtn">關閉</button>
-        <button class="btn btn-primary" id="pubConfirmBtn">🚀 立即發布同步</button>
+        <button class="btn btn-primary" id="pubConfirmBtn">🚀 儲存金鑰並立即同步</button>
       </div>
     </div>
   </div>
@@ -1106,9 +1116,40 @@
     return getDefaultState();
   }
 
-  function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-    catch (e) { showToast('⚠️ 照片容量較大，建議按右上角「💾 存檔」備份！'); }
+  const DIRTY_KEY = 'comm_book_has_unsaved_local_changes';
+
+  function hasUnsavedChanges() {
+    return localStorage.getItem(DIRTY_KEY) === '1';
+  }
+
+  function updateSaveSyncBtnUI(isSyncing = false) {
+    const btn = document.getElementById('btnSaveAndSync');
+    if (!btn) return;
+    if (isSyncing) {
+      btn.disabled = true;
+      btn.classList.remove('has-unsaved');
+      btn.textContent = '⏳ 正在存檔同步...';
+      return;
+    }
+    btn.disabled = false;
+    if (hasUnsavedChanges()) {
+      btn.classList.add('has-unsaved');
+      btn.textContent = '💾 存檔並同步（有新修改）';
+    } else {
+      btn.classList.remove('has-unsaved');
+      btn.textContent = '💾 存檔並同步';
+    }
+  }
+
+  function saveState(markDirty = true) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (markDirty) {
+        localStorage.setItem(DIRTY_KEY, '1');
+      }
+      updateSaveSyncBtnUI(false);
+    }
+    catch (e) { showToast('⚠️ 照片容量較大，建議按右上角「⬇️ 備份檔」保存！'); }
   }
 
   function showToast(msg) {
@@ -2106,7 +2147,7 @@
 
   // Builder controls
   document.querySelectorAll('#builderLevelTabs .level-btn').forEach(btn => {
-    btn.addEventListener('click', () => { state.builderLevel = Number(btn.dataset.lv); saveState(); renderInteractiveBuilder(); });
+    btn.addEventListener('click', () => { state.builderLevel = Number(btn.dataset.lv); saveState(false); renderInteractiveBuilder(); });
   });
   document.getElementById('btnPresetEx1').addEventListener('click', () => setPresetSentence(['我可以', '一起看', '豆腐媽媽', '嗎']));
   document.getElementById('btnPresetEx2').addEventListener('click', () => setPresetSentence(['我喜歡', '坐', '特斯拉', '']));
@@ -2254,9 +2295,11 @@
   async function fetchRemoteDataJson() {
     const ts = Date.now();
     const urls = [
-      `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/data.json?t=${ts}`,
-      `./data.json?t=${ts}`
+      `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/data.json?t=${ts}`
     ];
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      urls.push(`./data.json?t=${ts}`);
+    }
     for (const u of urls) {
       try {
         const resp = await fetch(u, { cache: 'no-store' });
@@ -2270,29 +2313,36 @@
   }
 
   async function syncFromServerData(force = false) {
-    if (location.protocol !== 'http:' && location.protocol !== 'https:') {
-      if (force) showToast('ℹ️ 本機檔案模式請改用「📂 讀取」載入 .json 檔');
+    // Auto-sync protection: NEVER overwrite unsaved teacher edits automatically!
+    if (!force && hasUnsavedChanges()) {
       return;
+    }
+    if (force) {
+      const msg = hasUnsavedChanges()
+        ? '⚠️ 您目前有還沒按「💾 存檔並同步」的新修改！\n\n「載入雲端版」會用雲端的舊版本【覆蓋】您剛改好的圖片和文字。\n👉 如果您是要把剛改好的內容存起來，請按「取消」，再按「💾 存檔並同步」！\n\n確定要放棄目前修改、改用雲端版覆蓋嗎？'
+        : '確定要從雲端下載最新版溝通本，覆蓋目前畫面嗎？';
+      if (!confirm(msg)) return;
     }
     try {
       const remote = await fetchRemoteDataJson();
       if (!remote) {
-        if (force) showToast('⚠️ 找不到線上資料檔，請稍後再試');
+        if (force) showToast('⚠️ 找不到線上資料檔，請確認網路連線後再試');
         return;
       }
       const needUpdate = force || !state._dataVersion || (remote._dataVersion && state._dataVersion !== remote._dataVersion);
       if (needUpdate) {
         state = remote;
         liveSentenceItems = [];
-        saveState();
+        localStorage.removeItem(DIRTY_KEY);
+        saveState(false);
         renderAll();
         switchTab(state.activeTab || 'builder');
-        showToast('🔄 已同步最新溝通本圖示與詞庫！');
+        showToast('📥 已載入雲端最新版溝通本！');
       } else if (force) {
-        showToast('✅ 目前已經是最新版本囉！');
+        showToast('✅ 目前已經是雲端最新版本囉！');
       }
     } catch (e) {
-      if (force) showToast('⚠️ 無法連線同步，請確認網路狀態');
+      if (force) showToast('⚠️ 無法連線載入，請確認網路狀態');
     }
   }
 
@@ -2300,75 +2350,149 @@
     syncFromServerData(true);
   });
 
-  // Auto-check for updates whenever student switches back to or wakes up the tablet!
+  // Auto-check for updates whenever student switches back to or wakes up the tablet
+  // (Automatically skipped if this device has unpublished local edits!)
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       syncFromServerData(false);
     }
   });
 
-  // Cloud Publish Modal (Teacher 1-click publish to GitHub -> students auto-sync!)
+  // Unified 1-Click Save & Cloud Sync + Token Setup Modal
   const pubModal = document.getElementById('publishModal');
   const pubTokenInp = document.getElementById('pubGhTokenInput');
+  const pubToggleBtn = document.getElementById('pubToggleTokenBtn');
   const pubStatusBox = document.getElementById('pubStatusBox');
   function closePubModal() { pubModal.classList.remove('open'); }
 
-  document.getElementById('btnPublishCloud').addEventListener('click', () => {
+  function openTokenModal(customMsg = '') {
     const saved = localStorage.getItem(GH_TOKEN_KEY) || '';
     pubTokenInp.value = saved;
-    pubStatusBox.textContent = saved ? '✅ 本機已記住授權金鑰，點「🚀 立即發布同步」即可更新給學生！' : '';
+    pubTokenInp.type = 'password';
+    if (pubToggleBtn) pubToggleBtn.textContent = '👁️ 顯示';
+    if (customMsg) {
+      pubStatusBox.innerHTML = customMsg;
+    } else {
+      pubStatusBox.textContent = saved
+        ? '✅ 本機已記住 GitHub 金鑰！平時直接按右上角「💾 存檔並同步」即可，不需要打開這裡。'
+        : '請先貼上一次 GitHub 授權金鑰（github_pat_ 開頭），之後按「💾 存檔並同步」就會自動同步！';
+    }
     pubModal.classList.add('open');
-  });
+  }
+
+  if (pubToggleBtn) {
+    pubToggleBtn.addEventListener('click', () => {
+      const showing = pubTokenInp.type === 'text';
+      pubTokenInp.type = showing ? 'password' : 'text';
+      pubToggleBtn.textContent = showing ? '👁️ 顯示' : '🙈 隱藏';
+    });
+  }
+
+  document.getElementById('btnPublishCloud').addEventListener('click', () => openTokenModal());
   document.getElementById('pubModalClose').addEventListener('click', closePubModal);
   document.getElementById('pubCancelBtn').addEventListener('click', closePubModal);
   document.getElementById('pubClearTokenBtn').addEventListener('click', () => {
     localStorage.removeItem(GH_TOKEN_KEY);
     pubTokenInp.value = '';
-    pubStatusBox.textContent = '已清除本機金鑰。';
+    pubStatusBox.textContent = '已清除本機金鑰。請貼上新的 GitHub 授權金鑰。';
   });
 
-  document.getElementById('pubConfirmBtn').addEventListener('click', async () => {
-    const token = pubTokenInp.value.trim();
-    if (!token) { pubStatusBox.textContent = '⚠️ 請先貼上您的 GitHub 授權金鑰！'; return; }
-    localStorage.setItem(GH_TOKEN_KEY, token);
-    pubStatusBox.textContent = '⏳ 正在上傳最新圖示與詞庫到雲端，請稍候...';
+  let isPublishingNow = false;
+  async function publishToCloud(token, fromModal = false) {
+    if (isPublishingNow) return false;
+    const cleanToken = (token || '').trim();
+    if (!cleanToken) {
+      openTokenModal('<span style="color:#d97706;">⚠️ 第一次使用「存檔並同步」，請先貼上一次 GitHub 授權金鑰！</span>');
+      return false;
+    }
+    if (cleanToken.startsWith('AIza')) {
+      const warn = '<span style="color:#e03131;">❌ 這組 AIza... 是 Google Gemini 的 API Key，不是 GitHub 金鑰喔！請點上方連結到 GitHub 建立「github_pat_」開頭的金鑰。</span>';
+      if (!fromModal) openTokenModal(warn);
+      else pubStatusBox.innerHTML = warn;
+      showToast('❌ 請使用 GitHub 金鑰（github_pat_ 開頭），不是 Google API Key！');
+      return false;
+    }
+
+    isPublishingNow = true;
+    updateSaveSyncBtnUI(true);
+    localStorage.setItem(GH_TOKEN_KEY, cleanToken);
+    if (fromModal) pubStatusBox.textContent = '⏳ 正在存檔並同步到雲端，請稍候...';
+    showToast('⏳ 正在存檔並同步到雲端...');
+
     const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/data.json`;
     try {
       let sha = undefined;
-      const getResp = await fetch(apiUrl, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' } });
+      const getResp = await fetch(apiUrl, { headers: { Authorization: 'Bearer ' + cleanToken, Accept: 'application/vnd.github+json' } });
+      if (getResp.status === 401 || getResp.status === 403) {
+        const errInfo = await getResp.json().catch(() => ({}));
+        const errMsg = '<span style="color:#e03131;">❌ 金鑰認證失敗（' + escapeHtml(errInfo.message || getResp.status) + '），請確認 GitHub 金鑰有效且有勾選 Contents: Read and write。</span>';
+        openTokenModal(errMsg);
+        showToast('❌ GitHub 金鑰錯誤或已過期，請重新設定');
+        return false;
+      }
       if (getResp.ok) {
         const meta = await getResp.json();
         sha = meta.sha;
       }
       state._dataVersion = new Date().toISOString();
-      saveState();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       const jsonStr = JSON.stringify(state);
       const putResp = await fetch(apiUrl, {
         method: 'PUT',
         headers: {
-          Authorization: 'Bearer ' + token,
+          Authorization: 'Bearer ' + cleanToken,
           Accept: 'application/vnd.github+json',
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          message: 'Teacher cloud sync update (' + state._dataVersion + ')',
+          message: 'Teacher 1-click save & sync (' + state._dataVersion + ')',
           content: utf8ToBase64(jsonStr),
           sha
         })
       });
       if (!putResp.ok) {
         const errData = await putResp.json().catch(() => ({}));
-        pubStatusBox.textContent = '❌ 發布失敗：' + (errData.message || putResp.status) + '（請確認 Token 有勾選 Contents: Read and write）';
-        return;
+        const errMsg = '<span style="color:#e03131;">❌ 同步失敗：' + escapeHtml(errData.message || putResp.status) + '（請確認 Token 有勾選 Contents: Read and write）</span>';
+        openTokenModal(errMsg);
+        showToast('❌ 同步失敗，請確認 GitHub 金鑰權限');
+        return false;
       }
-      pubStatusBox.innerHTML = '<span style="color:#2f9e44;">🎉 發布成功！學生平板約 5～10 秒後點「🔄 同步最新版」或切換回畫面就會自動出現最新圖示！</span>';
-      showToast('☁️ 已發布同步給學生！');
+      localStorage.removeItem(DIRTY_KEY);
+      saveState(false);
+      if (fromModal) {
+        pubStatusBox.innerHTML = '<span style="color:#2f9e44;">🎉 存檔並同步成功！以後改完直接按右上角「💾 存檔並同步」就好，不用再開這裡！</span>';
+        setTimeout(closePubModal, 1800);
+      }
+      showToast('🎉 已存檔並同步成功！學生平板約 5～10 秒後就會自動出現最新圖示！');
+      return true;
     } catch (err) {
-      pubStatusBox.textContent = '❌ 網路錯誤：' + err.message;
+      const netErr = '<span style="color:#e03131;">❌ 網路連線錯誤：' + escapeHtml(err.message) + '（您的修改已暫存在本機，稍後再按一次「💾 存檔並同步」即可）</span>';
+      if (fromModal) pubStatusBox.innerHTML = netErr;
+      showToast('⚠️ 網路錯誤，修改已先存在本機，請稍後再按一次「💾 存檔並同步」');
+      return false;
+    } finally {
+      isPublishingNow = false;
+      updateSaveSyncBtnUI(false);
     }
+  }
+
+  document.getElementById('btnSaveAndSync').addEventListener('click', async () => {
+    // Always save to browser storage first so nothing is lost
+    saveState(true);
+    const savedToken = (localStorage.getItem(GH_TOKEN_KEY) || '').trim();
+    if (!savedToken) {
+      openTokenModal('<span style="color:#1e3a8a;">💡 修改已先存在這台電腦！請貼上一次 GitHub 授權金鑰，按下方「🚀 儲存金鑰並立即同步」，以後按「💾 存檔並同步」就會直接一鍵同步囉！</span>');
+      return;
+    }
+    await publishToCloud(savedToken, false);
+  });
+
+  document.getElementById('pubConfirmBtn').addEventListener('click', async () => {
+    await publishToCloud(pubTokenInp.value, true);
   });
 
   renderAll();
+  updateSaveSyncBtnUI(false);
   switchTab(state.activeTab || 'cover');
   syncFromServerData(false);
 })();
